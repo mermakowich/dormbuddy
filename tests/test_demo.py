@@ -32,6 +32,34 @@ def test_unmanaged_file_is_left_alone(tmp_path):
     assert path.read_text(encoding="utf-8") == "DATABASE_URL=чужая-база"
 
 
+@pytest.mark.parametrize("interactive", [False, True])
+def test_sql_examples_and_defense_menu(monkeypatch, interactive):
+    from scripts import demo
+
+    calls = []
+
+    def compose(*args, stdin=None):
+        if args[0] == "ps":
+            calls.append("status")
+            return
+        assert args[:5] == ("exec", "-T", "db", "psql", "-X")
+        assert "ON_ERROR_STOP=1" in args
+        assert stdin.read().rstrip().endswith(b"ROLLBACK;")
+        calls.append(stdin.name)
+
+    keys = iter(["d", "9", "0", "unknown.sql", *"12345678", "0", "q", "1"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(keys))
+    demo.run_sql(compose, interactive=interactive)
+    examples = sorted((demo.ROOT / "sql/demo").glob("0[1-8]_*.sql"))
+    assert len(examples) == 8
+    expected = [str(path) for path in examples]
+    if interactive:
+        docs = demo.ROOT / "docs/database"
+        counts = str(docs / "COUNTS.sql")
+        expected = ["status", "status", str(docs / "INSPECT.sql"), counts, *expected, counts]
+    assert calls == expected
+
+
 def test_demo_buddy_uses_supplied_context_and_history():
     context = {"месячная доля аренды, ₽": [23000, 32000]}
     messages = [

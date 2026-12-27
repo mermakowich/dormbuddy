@@ -11,6 +11,8 @@ python3 scripts/demo.py up --name dbdemo
 python3 scripts/demo.py sql --name dbdemo
 ```
 
+Для пошагового показа после запуска стенда выполните `python3 scripts/demo.py sql-menu --name dbdemo`. [Команды из записи защиты](../../docs/database/DEFENSE.md) связывают каждый пункт меню с SQL-файлом и показывают, как меняются счётчики после действий на сайте.
+
 Для запуска одного файла используйте клиент `psql` в контейнере. Следующая команда рассчитана на Bash или Zsh без заданной в оболочке переменной `COMPOSE_PROJECT_NAME`.
 
 ```sh

@@ -150,9 +150,53 @@ def verify_pages(port):
             connection.close()
 
 
+def run_sql(compose, *, interactive=False):
+    scripts = sorted((ROOT / "sql/demo").glob("[0-9][0-9]_*.sql"))
+    if [script.name[:2] for script in scripts] != [f"{i:02}" for i in range(1, 9)]:
+        raise SystemExit("Проверь комплект из восьми SQL-сценариев в sql/demo.")
+
+    def execute(script):
+        print(f"\n{script.name}", flush=True)
+        with script.open("rb") as stream:
+            compose("exec", "-T", "db", "psql", "-X", "-U", "dormbuddy", "-d", "dormbuddy",
+                    "-v", "ON_ERROR_STOP=1", stdin=stream)
+
+    if not interactive:
+        for script in scripts:
+            execute(script)
+        return
+
+    docs = ROOT / "docs/database"
+    files = {str(i): script for i, script in enumerate(scripts, start=1)}
+    files.update({"9": docs / "INSPECT.sql", "0": docs / "COUNTS.sql"})
+
+    def status():
+        print("Сервис\tСостояние\tГотовность", flush=True)
+        compose("ps", "--format", "{{.Service}}\t{{.State}}\t\t{{.Health}}")
+
+    status()
+    while True:
+        print("\n0  Счётчики    1–8  SQL    9  Схема    d  Docker    q  Выход")
+        try:
+            key = input("PostgreSQL  › ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+        if key == "q":
+            return
+        if key == "d":
+            status()
+        elif key in files:
+            execute(files[key])
+        else:
+            print("Введите одну цифру от 0 до 9, d или q.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["up", "stop", "status", "buddy-off", "buddy-on", "sql", "test", "browser", "browser-admin"])
+    parser.add_argument("action", choices=[
+        "up", "stop", "status", "buddy-off", "buddy-on", "sql", "sql-menu", "test", "browser", "browser-admin",
+    ])
     parser.add_argument("--name", default=None, help="Отдельный стенд, например rehearsal или defense")
     parser.add_argument("--no-key", action="store_true", help="Создать стенд с отключёнными ответами Buddy")
     args = parser.parse_args()
@@ -228,15 +272,11 @@ def main():
         for run in runs:
             subprocess.run(["uv", "run", "--locked", *run], cwd=ROOT, env=env, check=True)
         return
-    if args.action == "sql":
-        scripts = sorted((ROOT / "sql/demo").glob("[0-9][0-9]_*.sql"))
-        if [script.name[:2] for script in scripts] != [f"{i:02}" for i in range(1, 9)]:
-            raise SystemExit("Проверь комплект из восьми SQL-сценариев в sql/demo.")
-        for script in scripts:
-            print(f"\n{script.name}", flush=True)
-            with script.open("rb") as stream:
-                compose("exec", "-T", "db", "psql", "-X", "-U", "dormbuddy", "-d", "dormbuddy",
-                        "-v", "ON_ERROR_STOP=1", stdin=stream)
+    if args.action in {"sql", "sql-menu"}:
+        bound = compose("port", "db", "5432", capture_output=True, text=True).stdout.strip()
+        if bound != "127.0.0.1:" + settings["POSTGRES_PORT"]:
+            raise SystemExit("Порт БД не принадлежит выбранному стенду. Проверь status.")
+        run_sql(compose, interactive=args.action == "sql-menu")
         return
     actions = {
         "up": ["up", "-d", "--build", "--wait", "--wait-timeout", "300"],
