@@ -1,0 +1,35 @@
+{
+	admin off
+	auto_https disable_redirects
+	log {
+		level WARN
+		exclude http.log.error
+	}
+	servers {
+		protocols h1 h2
+		strict_sni_host
+		max_header_size 32KB
+		timeouts {
+			read_header 5s
+			read_body 10s
+			write 20s
+			idle 60s
+		}
+	}
+}
+
+http://{$PUBLIC_HOST} {
+	redir https://{$PUBLIC_HOST}{$HTTPS_SUFFIX}{uri} 308
+}
+
+{$PUBLIC_HOST} {
+	import tls-{$TLS_MODE}.caddy
+	request_body {
+		max_size 32KiB
+	}
+	reverse_proxy web:8000 {
+		header_up Host {http.request.hostport}
+		header_up X-Real-IP {http.request.remote.host}
+		header_up X-Forwarded-Proto https
+	}
+}

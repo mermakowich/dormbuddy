@@ -1,0 +1,158 @@
+x-owner: &owner
+  org.dormbuddy.server.installation: ${INSTALLATION_ID:?Run serverctl.py init}
+x-runtime: &runtime
+  labels: *owner
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+  security_opt:
+    - no-new-privileges:true
+
+x-app: &app
+  <<: *runtime
+  image: ${DORMBUDDY_IMAGE:?Pass a verified release through serverctl.py}
+  platform: ${DORMBUDDY_PLATFORM:?Pass a verified release through serverctl.py}
+  pull_policy: never
+  read_only: true
+  tmpfs:
+    - /tmp:size=16777216,mode=1777,noexec,nosuid,nodev
+  cap_drop: [ALL]
+  pids_limit: 96
+  cpus: 1.0
+  mem_limit: 768m
+  memswap_limit: 768m
+  environment:
+    SERVER_MODE: "true"
+    COOKIE_SECURE: "true"
+    PUBLIC_HOST: ${PUBLIC_HOST:?Set PUBLIC_HOST}
+    TRUSTED_PROXY: ${CADDY_IP:?Set CADDY_IP}
+    DATABASE_URL: postgresql+psycopg://dormbuddy:${POSTGRES_PASSWORD:?Run serverctl.py init}@db:5432/dormbuddy
+    SESSION_SECRET: ${SESSION_SECRET:?Run serverctl.py init}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run serverctl.py init}
+    ADMIN_GATE: ${ADMIN_GATE:?Run serverctl.py init}
+    BUDDY_BASE_URL: http://buddy:8081/v1
+    BUDDY_MODEL: dormbuddy-local-demo
+    BUDDY_API_KEY: local-demo
+    BUDDY_TIMEOUT: "3"
+
+services:
+  db:
+    <<: *runtime
+    image: postgres:16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857
+    platform: ${DORMBUDDY_PLATFORM}
+    command: ["postgres", "-c", "max_connections=30", "-c", "shared_buffers=64MB", "-c", "work_mem=2MB", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse"]
+    environment:
+      POSTGRES_USER: dormbuddy
+      POSTGRES_DB: dormbuddy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run serverctl.py init}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    networks: [backend]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 0.60
+    pids_limit: 100
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dormbuddy", "-d", "dormbuddy"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  bootstrap:
+    <<: *app
+    profiles: [maintenance]
+    restart: "no"
+    networks: [backend]
+
+  web:
+    <<: *app
+    networks: [backend, edge]
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=6).close()"]
+      interval: 4s
+      timeout: 7s
+      retries: 15
+      start_period: 15s
+
+  buddy:
+    <<: *runtime
+    image: ${DORMBUDDY_IMAGE}
+    platform: ${DORMBUDDY_PLATFORM}
+    pull_policy: never
+    command: ["python", "/app/buddy_mock.py", "--host", "0.0.0.0"]
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    networks: [backend]
+    mem_limit: 96m
+    memswap_limit: 96m
+    cpus: 0.20
+    pids_limit: 32
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=2).close()"]
+      interval: 5s
+      timeout: 8s
+      retries: 8
+
+  caddy:
+    <<: *runtime
+    image: ${DORMBUDDY_IMAGE}
+    platform: ${DORMBUDDY_PLATFORM}
+    pull_policy: never
+    user: "0:0"
+    command: ["caddy", "run", "--config", "/app/deploy/Caddyfile", "--adapter", "caddyfile"]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+      HTTPS_SUFFIX: ${HTTPS_SUFFIX-}
+      TLS_MODE: ${TLS_MODE:?Choose internal or public TLS}
+      XDG_DATA_HOME: /data
+      XDG_CONFIG_HOME: /config
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "${BIND_IPV4:?Set explicit IPv4}:${HTTP_PORT:?Set HTTP_PORT}:80/tcp"
+      - "${BIND_IPV4:?Set explicit IPv4}:${HTTPS_PORT:?Set HTTPS_PORT}:443/tcp"
+    networks:
+      edge:
+        ipv4_address: ${CADDY_IP}
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.20
+    pids_limit: 64
+
+volumes:
+  pgdata:
+    labels: *owner
+  caddy-data:
+    labels: *owner
+  caddy-config:
+    labels: *owner
+
+networks:
+  edge:
+    labels: *owner
+    enable_ipv6: false
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:?Set EDGE_SUBNET}
+  backend:
+    labels: *owner
+    enable_ipv6: false
+    internal: true
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${BACKEND_SUBNET:?Set BACKEND_SUBNET}
