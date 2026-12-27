@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ru" width="1520" height="880" viewBox="0 0 1520 880"
+     role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" fill="#17365b">
+  <title id="title">DormBuddy. Контекст системы, уровень 1 модели C4</title>
+  <desc id="description">Студенты ищут соседей для аренды и общежития. Гость пробует сервис, администратор управляет данными и доступом. Все работают с DormBuddy в браузере. Для ответов на вопросы приложение обращается по HTTP к отдельному локальному имитатору Buddy.</desc>
+  <rect width="1520" height="880" fill="#f3f6fa"/>
+  <text x="40" y="61" font-size="38" font-weight="700">DormBuddy  /  Контекст системы</text>
+  <text x="1480" y="59" font-size="24" font-weight="700" text-anchor="end">C4 System Context · Уровень 1</text>
+  <text x="40" y="103" font-size="23" fill="#43586f">Все участники работают с приложением через браузер.</text>
+
+  <g text-anchor="middle" fill="#fff">
+    <g fill="#17365b">
+      <rect x="40" y="148" width="310" height="192" rx="14"/>
+      <rect x="40" y="388" width="310" height="192" rx="14"/>
+      <rect x="1170" y="148" width="310" height="192" rx="14"/>
+      <rect x="1170" y="388" width="310" height="192" rx="14"/>
+    </g>
+    <g fill="none" stroke="#abd4fa" stroke-width="4" stroke-linecap="round">
+      <circle cx="195" cy="181" r="11"/>
+      <path d="M173 211 Q175 199 195 199 Q215 199 217 211"/>
+      <circle cx="195" cy="421" r="11"/>
+      <path d="M173 451 Q175 439 195 439 Q215 439 217 451"/>
+      <circle cx="1325" cy="181" r="11"/>
+      <path d="M1303 211 Q1305 199 1325 199 Q1345 199 1347 211"/>
+      <circle cx="1325" cy="421" r="11"/>
+      <path d="M1303 451 Q1305 439 1325 439 Q1345 439 1347 451"/>
+    </g>
+    <g font-size="27" font-weight="700">
+      <text x="195" y="249">Аренда квартиры</text>
+      <text x="195" y="489">Общежитие</text>
+      <text x="1325" y="249">Гость</text>
+      <text x="1325" y="489">Администратор</text>
+    </g>
+    <g font-size="23">
+      <text x="195" y="285">Студент или абитуриент</text>
+      <text x="195" y="314">ищет соседа для аренды</text>
+      <text x="195" y="525">Студент или сотрудник</text>
+      <text x="195" y="554">ищет соседа в своём вузе</text>
+      <text x="1325" y="285">Знакомится с сервисом</text>
+      <text x="1325" y="314">без регистрации</text>
+      <text x="1325" y="525">Проверяет объявления</text>
+      <text x="1325" y="554">и управляет доступом</text>
+    </g>
+
+    <rect x="600" y="164" width="320" height="400" rx="14" fill="#086458"/>
+    <text x="760" y="224" font-size="23" fill="#bbf0d8">Веб-приложение</text>
+    <text x="760" y="278" font-size="42" font-weight="700">DormBuddy</text>
+    <path d="M636 309 H884" stroke="#74b4a5" stroke-width="2"/>
+    <g font-size="24">
+      <text x="760" y="356">Сравнивает анкеты</text>
+      <text x="760" y="391">и объясняет оценку.</text>
+      <text x="760" y="447">После взаимных лайков</text>
+      <text x="760" y="482">открывает чат и общую</text>
+      <text x="760" y="517">подборку квартир.</text>
+    </g>
+
+    <rect x="462" y="730" width="596" height="112" rx="14" fill="#574780"/>
+    <text x="760" y="776" font-size="30" font-weight="700">Buddy · внешняя система</text>
+    <text x="760" y="814" font-size="23">Локальный имитатор отвечает по шаблонам</text>
+  </g>
+
+  <g stroke="#547088" stroke-width="3" fill="none">
+    <path d="M350 224 H590 M600 260 H360 M350 464 H590 M600 500 H360"/>
+    <path d="M1170 224 H930 M920 260 H1160 M1170 464 H930 M920 500 H1160"/>
+    <path d="M725 564 V720 M795 730 V574"/>
+  </g>
+  <g fill="#547088">
+    <path d="M600 224 l-16 -8 v16 Z M350 260 l16 -8 v16 Z M600 464 l-16 -8 v16 Z M350 500 l16 -8 v16 Z"/>
+    <path d="M920 224 l16 -8 v16 Z M1170 260 l-16 -8 v16 Z M920 464 l16 -8 v16 Z M1170 500 l-16 -8 v16 Z"/>
+    <path d="M725 730 l-8 -16 h16 Z M795 564 l-8 16 h16 Z"/>
+  </g>
+  <g font-size="22" text-anchor="middle">
+    <text x="475" y="181">Бюджет, привычки,</text>
+    <text x="475" y="208">лайки и избранное</text>
+    <text x="475" y="292">Совместимость,</text>
+    <text x="475" y="319">пары и жильё</text>
+    <text x="475" y="421">Вуз, общежитие,</text>
+    <text x="475" y="448">круг поиска и лайки</text>
+    <text x="475" y="532">Кандидаты,</text>
+    <text x="475" y="559">сравнения и пары</text>
+    <text x="1045" y="181">Выбор режима,</text>
+    <text x="1045" y="208">пробные действия</text>
+    <text x="1045" y="292">Личный пример</text>
+    <text x="1045" y="319">на 30 минут</text>
+    <text x="1045" y="421">Правки каталога</text>
+    <text x="1045" y="448">и справочника</text>
+    <text x="1045" y="532">Сводка и журнал</text>
+    <text x="1045" y="559">изменений</text>
+  </g>
+  <g font-size="23">
+    <g text-anchor="end">
+      <text x="699" y="629" fill="#574780" font-weight="700">HTTP · запрос</text>
+      <text x="699" y="664">Вопрос, поля анкеты и история диалога</text>
+    </g>
+    <text x="821" y="629" fill="#574780" font-weight="700">HTTP · ответ</text>
+    <text x="821" y="664">Текст ответа или ошибка</text>
+  </g>
+</svg>

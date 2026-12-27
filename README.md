@@ -4,7 +4,32 @@
 
 **Двойной мэтч** объединяет выбор соседа и жилья. Когда два человека ставят друг другу лайк, у них открывается личный чат. В разделе «Общее жильё» появляются только те квартиры, которые оба независимо добавили в избранное.
 
-[Тестовые аккаунты](#тестовые-аккаунты) · [Python и архитектура](docs/python/README.md) · [База данных](docs/database/README.md) · [ER-диаграмма](docs/database/ER.svg) · [SQL](sql/demo/README.md) · [Тесты](docs/testing.md)
+[Быстрый запуск](#быстрый-запуск) · [Тестовые аккаунты](#тестовые-аккаунты) · [Устройство проекта](#устройство-проекта) · [Тесты](docs/testing.md)
+
+## Материалы защиты
+
+| Дисциплина | Презентация из записи | Диаграммы и документация |
+|---|---|---|
+| **Базы данных** | [PostgreSQL и связи таблиц · PDF, 4 слайда](docs/presentations/DormBuddy-DB.pdf) | [ER-диаграмма всех 16 таблиц](docs/database/ER.svg) · [Исходник Mermaid](docs/database/ER.mmd) · [Описание БД и нормализация](docs/database/MODEL.md) |
+| **Python** | [Команда, архитектура и работа приложения · PDF, 5 слайдов](docs/presentations/DormBuddy-Python.pdf) | [Диаграмма C4 System Context, уровень 1](docs/python/C4.svg) · [Архитектура](docs/python/ARCHITECTURE.md) · [Карта историй (User Story Map)](docs/python/PRODUCT.md#user-story-map) · [Путь пользователя (CJM)](docs/python/PRODUCT.md#customer-journey-map) |
+
+**[Команды из записи защиты БД и ожидаемые результаты](docs/database/DEFENSE.md)** — проверка Docker, структура PostgreSQL, [восемь SQL-примеров](sql/demo/README.md) и изменение счётчиков после взаимных лайков.
+
+Дополнительно — [презентация о продукте · PDF, 8 слайдов](docs/presentations/DormBuddy-Product.pdf). На примерах Алисы, Бориса и Нади показаны расчёт совместимости, выбор квартиры и поиск соседа в общежитии.
+
+<details>
+<summary>Показать ER-диаграмму базы данных</summary>
+
+[![ER-диаграмма PostgreSQL с полями, ключами и связями 16 таблиц](docs/database/ER.svg)](docs/database/ER.svg)
+
+</details>
+
+<details>
+<summary>Показать диаграмму C4 — пользователи DormBuddy и взаимодействие с Buddy</summary>
+
+[![Контекст DormBuddy, пользователи и локальный сервис Buddy](docs/python/C4.svg)](docs/python/C4.svg)
+
+</details>
 
 ## Быстрый запуск
 
@@ -72,21 +97,28 @@ python3 scripts/demo.py stop --name demo
 | Раздел | Где смотреть |
 |---|---|
 | Продукт и пользовательские сценарии | [Аудитория, карта историй и CJM](docs/python/PRODUCT.md) · [12 историй и критерии приёмки](docs/python/USER_STORIES.md) |
-| Реализация на Python | [Архитектура и C4](docs/python/ARCHITECTURE.md) · [Расчёт совместимости](docs/python/MATCHING.md) · [Двойной мэтч](docs/python/DOUBLE_MATCH.md) · [Критерии качества](docs/python/QUALITY.md) |
-| PostgreSQL | [Модель](docs/database/MODEL.md) · [ER-диаграмма](docs/database/ER.svg) · [Словарь данных](docs/database/DICTIONARY.md) · [Модели SQLAlchemy](dormbuddy/models.py) |
+| Реализация на Python | [Обзор приложения](docs/python/README.md) · [Расчёт совместимости](docs/python/MATCHING.md) · [Двойной мэтч](docs/python/DOUBLE_MATCH.md) · [Критерии качества](docs/python/QUALITY.md) |
+| PostgreSQL | [Обзор базы и запуск](docs/database/README.md) · [Словарь данных](docs/database/DICTIONARY.md) · [Модели SQLAlchemy](dormbuddy/models.py) · [Миграции](migrations/versions) |
 | Запросы и целостность | [Восемь SQL-сценариев](sql/demo/README.md) · [Пояснения](docs/database/SQL.md) · [Транзакции и ограничения](docs/database/TRANSACTIONS.md) |
 | Проверка и развёртывание | [Автотесты и браузерные проверки](docs/testing.md) · [Серверная конфигурация](docs/deployment/README.md) |
 
 На чистом стенде [генератор данных](dormbuddy/dataset.py) создаёт **1 000 анкет, 100 квартир и отдельную запись администратора**. Аренду ищут 500 участников. Ещё 450 распределены по девяти корпусам МИСИС, а 50 ждут назначения. [Правила подбора и справочник корпусов](docs/matching.md) описывают оба режима поиска.
 
-Для проверки [всех восьми SQL-сценариев](sql/demo) используйте отдельную базу до первых действий в интерфейсе.
+## Как повторить защиту БД
+
+Из корня проекта запустите отдельный стенд с новым именем. До окончания SQL-примеров оставьте анкеты и избранное без изменений.
 
 ```sh
-python3 scripts/demo.py up --name sqlcheck
-python3 scripts/demo.py sql --name sqlcheck
-python3 scripts/demo.py stop --name sqlcheck
+python3 scripts/demo.py up --name dbdemo
+python3 scripts/demo.py sql-menu --name dbdemo
 ```
 
-Каждый пример завершает транзакцию командой `ROLLBACK`. В шестом примере три сообщения с кодом `23514` подтверждают, что триггер отклоняет попытки создать пару без двух встречных лайков.
+В меню вводите по одной команде с Enter. Начните с `d` (Docker), `9` ([схема](docs/database/INSPECT.sql)) и `0` ([счётчики](docs/database/COUNTS.sql)). Затем выполните `1`–`8` по очереди и снова `0`. Каждый пример завершается `ROLLBACK`. В шестом примере три сообщения с кодом `23514` подтверждают, что триггер отклоняет попытки создать пару без двух встречных лайков.
+
+Далее [повторите действия Алисы и Бориса на сайте](docs/database/DEFENSE.md#проверка-через-сайт). Команда `0` покажет, как два встречных лайка создали одну пару. Для выхода введите `q`, затем выполните в терминале `python3 scripts/demo.py stop --name dbdemo`.
+
+Все восемь примеров можно также [запустить одной командой](sql/demo/README.md#запуск) на свежем стенде.
+
+## Учебные данные
 
 Все анкеты и объявления вымышлены. [Фотографии и лицензии](docs/media/ATTRIBUTION.md) приведены отдельно. Сервис не бронирует жильё и не распределяет места. Для локальных экспериментов используйте вымышленные данные. На сервере короткие тестовые входы отключены.
