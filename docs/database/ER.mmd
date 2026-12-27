@@ -1,0 +1,157 @@
+erDiagram
+    %% Число у конца линии отвечает на вопрос, сколько строк с этой стороны
+    %% приходится на одну строку с противоположной стороны.
+    %% Подписи обозначают внешние ключи дочерних таблиц.
+    universities ||..o{ dormitories : "university_id"
+    universities |o..o{ profiles : "university_id"
+    dormitories |o..o{ profiles : "university_id, dormitory_id"
+    users ||--o| profiles : "user_id"
+    profiles ||--o| preferences : "user_id"
+    users ||--o{ swipes : "actor_id"
+    users ||--o{ swipes : "target_id"
+    users ||..o{ matches : "first_id"
+    users ||..o{ matches : "second_id"
+    users ||--o{ favorites : "user_id"
+    housing_listings ||--o{ favorites : "listing_id"
+    users ||..o| buddy_conversations : "user_id"
+    buddy_conversations ||..o{ buddy_messages : "conversation_id"
+
+    matches ||..o{ match_messages : "match_id"
+    users ||..o{ match_messages : "sender_id"
+    admins ||..o{ admin_audit : "admin_id"
+    users |o..o{ web_sessions : "user_id"
+    admins |o..o{ web_sessions : "admin_id"
+
+    universities {
+        integer id PK
+        varchar(120) name UK
+    }
+    dormitories {
+        integer id PK, UK "U1"
+        integer university_id FK, UK "U1 U2 U3"
+        varchar(120) name UK "U2"
+        varchar(16) code UK "U3"
+        varchar(240) address
+        varchar(80) metro
+        varchar(500) aliases
+    }
+    profiles {
+        integer user_id PK, FK
+        integer university_id FK "F1 F2"
+        integer dormitory_id FK "F2"
+        varchar(80) display_name
+        varchar(8) mode
+        varchar(80) district
+        varchar(12) dorm_scope
+        integer budget_min
+        integer budget_max
+        boolean smokes
+        boolean allows_smoking
+        boolean has_pet
+        boolean allows_pets
+        varchar(240) interests
+        varchar(40) move_stage
+        varchar(16) category
+        varchar(500) bio
+        varchar(32) avatar_key
+        boolean published
+        boolean lives_elsewhere
+        integer consent_version
+        varchar(16) overnights
+    }
+    preferences {
+        integer user_id PK, FK
+        varchar(12) sleep
+        integer cleaning
+        integer guests
+        integer noise
+        integer cooking
+        integer sociability
+    }
+    users {
+        integer id PK
+        varchar(254) email UK
+        varchar(255) password_hash
+        boolean is_seed
+        boolean blocked
+        timestamptz password_expires_at
+    }
+    swipes {
+        integer actor_id PK, FK
+        integer target_id PK, FK
+        varchar(4) action
+    }
+    matches {
+        integer id PK
+        integer first_id FK, UK "U1"
+        integer second_id FK, UK "U1"
+        timestamptz created_at
+    }
+    favorites {
+        integer user_id PK, FK
+        integer listing_id PK, FK
+    }
+    housing_listings {
+        integer id PK
+        varchar(80) slug UK
+        varchar(120) title
+        varchar(80) district
+        varchar(80) metro
+        varchar(12) kind
+        text description
+        integer total_rent
+        integer occupants
+        integer extras
+        boolean allows_pets
+        boolean allows_smoking
+        varchar(32) media_key
+        boolean published
+    }
+    buddy_conversations {
+        integer id PK
+        integer user_id FK, UK
+    }
+    buddy_messages {
+        integer id PK
+        integer conversation_id FK, UK "U1"
+        varchar(36) request_id UK "U1"
+        text question
+        text answer
+        varchar(8) status
+        integer attempt
+        timestamptz started_at
+    }
+    match_messages {
+        integer id PK
+        integer match_id FK
+        integer sender_id FK
+        varchar(1000) body
+        timestamptz created_at
+    }
+    admins {
+        integer id PK
+        varchar(80) username UK
+        varchar(255) password_hash
+    }
+    admin_audit {
+        integer id PK
+        integer admin_id FK
+        timestamptz created_at
+        varchar(64) action
+        varchar(32) object_type
+        integer object_id
+        varchar(500) reason
+    }
+    web_sessions {
+        varchar(64) token_hash PK
+        integer user_id FK
+        integer admin_id FK
+        jsonb guest_data
+        timestamptz created_at
+        timestamptz expires_at
+    }
+    seed_state {
+        integer id PK
+        integer version
+        boolean server_mode
+    }

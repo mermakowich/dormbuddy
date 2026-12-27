@@ -1,0 +1,590 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ru" xml:space="preserve" width="2370" height="1870" viewBox="0 0 2370 1870" role="img" aria-labelledby="title description">
+<title id="title">DormBuddy. ER-диаграмма PostgreSQL</title>
+<desc id="description">16 таблиц, 101 поле, 18 внешних ключей. Текстовое описание связей находится в MODEL.md.</desc>
+<rect width="2370" height="1870" fill="#f3f6fa"/>
+<text x="40" y="56" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="700" fill="#17365b">DormBuddy  /  Связи таблиц</text>
+<text x="2330" y="53" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#43586f">PostgreSQL 16    •    16 таблиц    •    101 поле    •    18 внешних ключей</text>
+<text x="40" y="96" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" fill="#43586f">Читай число у таблицы как количество её строк на одну строку с другого конца линии.</text>
+<text x="2330" y="96" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#17365b">1   ровно одна          0..1   до одной          0..*   любое число</text>
+<g><title>universities — dormitories (university_id)</title>
+<polyline points="262,266 262,350" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="250" y="275" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="262" y="293" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="238" y="317" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="262" y="335" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>universities — profiles (university_id)</title>
+<polyline points="485,216 562,216 562,244 655,244" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="490" y="204" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="514" y="222" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..1</text>
+<rect x="602" y="232" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="626" y="250" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>dormitories — profiles (university_id, dormitory_id)</title>
+<polyline points="485,430 562,430 562,272 655,272" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="490" y="418" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="514" y="436" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..1</text>
+<rect x="602" y="260" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="626" y="278" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — profiles (user_id)</title>
+<polyline points="877,995 877,826" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="865" y="962" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="877" y="980" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="853" y="835" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="877" y="853" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..1</text>
+</g>
+<g><title>profiles — preferences (user_id)</title>
+<polyline points="655,723 562,723 562,795 485,795" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="626" y="711" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="638" y="729" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="490" y="783" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="514" y="801" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..1</text>
+</g>
+<g><title>users — swipes (actor_id)</title>
+<polyline points="1100,1015 1140,1015 1140,216 1270,216" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1105" y="1003" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1117" y="1021" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1217" y="204" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1241" y="222" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — swipes (target_id)</title>
+<polyline points="1100,1045 1158,1045 1158,244 1270,244" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1105" y="1033" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1117" y="1051" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1217" y="232" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1241" y="250" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — matches (first_id)</title>
+<polyline points="1100,1075 1176,1075 1176,515 1270,515" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1105" y="1063" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1117" y="1081" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1217" y="503" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1241" y="521" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — matches (second_id)</title>
+<polyline points="1100,1105 1194,1105 1194,543 1270,543" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1105" y="1093" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1117" y="1111" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1217" y="531" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1241" y="549" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>matches — match_messages (match_id)</title>
+<polyline points="1492,593 1492,704" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1480" y="602" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1492" y="620" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1468" y="671" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1492" y="689" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — match_messages (sender_id)</title>
+<polyline points="1100,1135 1212,1135 1212,840 1270,840" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1105" y="1123" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1117" y="1141" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1217" y="828" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1241" y="846" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — favorites (user_id)</title>
+<polyline points="1100,1165 1270,1165" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1105" y="1153" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1117" y="1171" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1217" y="1153" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1241" y="1171" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>housing_listings — favorites (listing_id)</title>
+<polyline points="1885,1186 1715,1186" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1856" y="1174" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1868" y="1192" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1720" y="1174" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1744" y="1192" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — buddy_conversations (user_id)</title>
+<polyline points="1100,1205 1160,1205 1160,1530 1270,1530" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1105" y="1193" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1117" y="1211" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1217" y="1518" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1241" y="1536" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..1</text>
+</g>
+<g><title>buddy_conversations — buddy_messages (conversation_id)</title>
+<polyline points="1715,1558 1885,1558" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="1720" y="1546" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1732" y="1564" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="1832" y="1546" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="1856" y="1564" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>admins — admin_audit (admin_id)</title>
+<polyline points="262,1348 262,1420" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="250" y="1357" width="25" height="24" rx="5" fill="#e1e9f3"/>
+<text x="262" y="1375" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">1</text>
+<rect x="238" y="1387" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="262" y="1405" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>users — web_sessions (user_id)</title>
+<polyline points="877,1237 877,1420" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="853" y="1246" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="877" y="1264" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..1</text>
+<rect x="853" y="1387" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="877" y="1405" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g><title>admins — web_sessions (admin_id)</title>
+<polyline points="485,1300 565,1300 565,1556 655,1556" stroke="#547088" stroke-width="2.7" fill="none"/>
+<rect x="490" y="1288" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="514" y="1306" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..1</text>
+<rect x="602" y="1544" width="48" height="24" rx="5" fill="#e1e9f3"/>
+<text x="626" y="1562" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#17365b">0..*</text>
+</g>
+<g id="universities"><rect x="40" y="136" width="445" height="130" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#086454" d="M40 198v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="56" y="164" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">universities</text>
+<text x="56" y="187" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Вузы</text>
+<text x="55" y="222" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="280" y="222" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="222" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">PK</text>
+<rect x="41" y="229" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="250" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">name</text>
+<text x="280" y="250" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(120)</text>
+<text x="470" y="250" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">UK</text>
+</g>
+<g id="dormitories"><rect x="40" y="350" width="445" height="270" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#086454" d="M40 412v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="56" y="378" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">dormitories</text>
+<text x="56" y="401" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Корпуса</text>
+<text x="55" y="436" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="280" y="436" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="436" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">PK U1</text>
+<rect x="41" y="443" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="464" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">university_id</text>
+<text x="280" y="464" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="464" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">FK U1 U2 U3</text>
+<text x="55" y="492" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">name</text>
+<text x="280" y="492" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(120)</text>
+<text x="470" y="492" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">U2</text>
+<rect x="41" y="499" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="520" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">code</text>
+<text x="280" y="520" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(16)</text>
+<text x="470" y="520" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">U3</text>
+<text x="55" y="548" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">address</text>
+<text x="280" y="548" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(240)</text>
+<text x="470" y="548" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="41" y="555" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="576" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">metro</text>
+<text x="280" y="576" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(80)</text>
+<text x="470" y="576" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="55" y="604" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">aliases</text>
+<text x="280" y="604" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(500)</text>
+<text x="470" y="604" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+</g>
+<g id="preferences"><rect x="40" y="715" width="445" height="270" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#086454" d="M40 777v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="56" y="743" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">preferences</text>
+<text x="56" y="766" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Бытовые предпочтения</text>
+<text x="55" y="801" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">user_id</text>
+<text x="280" y="801" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="801" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">PK FK</text>
+<rect x="41" y="808" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="829" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">sleep</text>
+<text x="280" y="829" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(12)</text>
+<text x="470" y="829" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="55" y="857" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">cleaning</text>
+<text x="280" y="857" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="857" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="41" y="864" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="885" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">guests</text>
+<text x="280" y="885" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="885" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="55" y="913" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">noise</text>
+<text x="280" y="913" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="913" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="41" y="920" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="941" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">cooking</text>
+<text x="280" y="941" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="941" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="55" y="969" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">sociability</text>
+<text x="280" y="969" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="969" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+</g>
+<g id="admins"><rect x="40" y="1190" width="445" height="158" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#17365b" d="M40 1252v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="56" y="1218" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">admins</text>
+<text x="56" y="1241" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Управление</text>
+<text x="55" y="1276" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="280" y="1276" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="1276" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">PK</text>
+<rect x="41" y="1283" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="1304" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">username</text>
+<text x="280" y="1304" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(80)</text>
+<text x="470" y="1304" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">UK</text>
+<text x="55" y="1332" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">password_hash</text>
+<text x="280" y="1332" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(255)</text>
+<text x="470" y="1332" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+</g>
+<g id="admin_audit"><rect x="40" y="1420" width="445" height="270" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#17365b" d="M40 1482v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="56" y="1448" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">admin_audit</text>
+<text x="56" y="1471" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Журнал действий</text>
+<text x="55" y="1506" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="280" y="1506" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="1506" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">PK</text>
+<rect x="41" y="1513" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="1534" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">admin_id</text>
+<text x="280" y="1534" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="1534" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">FK</text>
+<text x="55" y="1562" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">created_at</text>
+<text x="280" y="1562" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">timestamptz</text>
+<text x="470" y="1562" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<rect x="41" y="1569" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="1590" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">action</text>
+<text x="280" y="1590" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(64)</text>
+<text x="470" y="1590" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<text x="55" y="1618" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">object_type</text>
+<text x="280" y="1618" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(32)</text>
+<text x="470" y="1618" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<rect x="41" y="1625" width="443" height="28" fill="#f4f7fb"/>
+<text x="55" y="1646" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">object_id</text>
+<text x="280" y="1646" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="470" y="1646" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<text x="55" y="1674" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">reason</text>
+<text x="280" y="1674" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(500)</text>
+<text x="470" y="1674" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+</g>
+<g id="profiles"><rect x="655" y="136" width="445" height="690" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#086454" d="M655 198v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="671" y="164" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">profiles</text>
+<text x="671" y="187" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Анкеты</text>
+<text x="670" y="222" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">user_id</text>
+<text x="895" y="222" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="222" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">PK FK</text>
+<rect x="656" y="229" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="250" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">university_id</text>
+<text x="895" y="250" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="250" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">F1 F2</text>
+<text x="670" y="278" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">dormitory_id</text>
+<text x="895" y="278" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="278" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454">F2</text>
+<rect x="656" y="285" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="306" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">display_name</text>
+<text x="895" y="306" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(80)</text>
+<text x="1085" y="306" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="334" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">mode</text>
+<text x="895" y="334" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(8)</text>
+<text x="1085" y="334" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="341" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="362" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">district</text>
+<text x="895" y="362" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(80)</text>
+<text x="1085" y="362" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="390" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">dorm_scope</text>
+<text x="895" y="390" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(12)</text>
+<text x="1085" y="390" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="397" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="418" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">budget_min</text>
+<text x="895" y="418" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="418" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="446" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">budget_max</text>
+<text x="895" y="446" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="446" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="453" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="474" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">smokes</text>
+<text x="895" y="474" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="474" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="502" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">allows_smoking</text>
+<text x="895" y="502" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="502" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="509" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="530" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">has_pet</text>
+<text x="895" y="530" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="530" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="558" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">allows_pets</text>
+<text x="895" y="558" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="558" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="565" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="586" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">interests</text>
+<text x="895" y="586" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(240)</text>
+<text x="1085" y="586" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="614" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">move_stage</text>
+<text x="895" y="614" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(40)</text>
+<text x="1085" y="614" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="621" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="642" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">category</text>
+<text x="895" y="642" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(16)</text>
+<text x="1085" y="642" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="670" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">bio</text>
+<text x="895" y="670" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(500)</text>
+<text x="1085" y="670" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="677" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="698" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">avatar_key</text>
+<text x="895" y="698" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(32)</text>
+<text x="1085" y="698" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="726" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">published</text>
+<text x="895" y="726" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="726" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="733" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="754" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">lives_elsewhere</text>
+<text x="895" y="754" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="754" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<text x="670" y="782" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">consent_version</text>
+<text x="895" y="782" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="782" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+<rect x="656" y="789" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="810" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">overnights</text>
+<text x="895" y="810" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(16)</text>
+<text x="1085" y="810" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#086454"></text>
+</g>
+<g id="users"><rect x="655" y="995" width="445" height="242" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#17365b" d="M655 1057v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="671" y="1023" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">users</text>
+<text x="671" y="1046" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Участники</text>
+<text x="670" y="1081" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="895" y="1081" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="1081" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">PK</text>
+<rect x="656" y="1088" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="1109" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">email</text>
+<text x="895" y="1109" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(254)</text>
+<text x="1085" y="1109" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">UK</text>
+<text x="670" y="1137" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">password_hash</text>
+<text x="895" y="1137" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(255)</text>
+<text x="1085" y="1137" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<rect x="656" y="1144" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="1165" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">is_seed</text>
+<text x="895" y="1165" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="1165" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<text x="670" y="1193" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">blocked</text>
+<text x="895" y="1193" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="1085" y="1193" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<rect x="656" y="1200" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="1221" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">password_expires_at</text>
+<text x="895" y="1221" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">timestamptz</text>
+<text x="1085" y="1221" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+</g>
+<g id="web_sessions"><rect x="655" y="1420" width="445" height="242" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#17365b" d="M655 1482v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="671" y="1448" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">web_sessions</text>
+<text x="671" y="1471" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Сеансы</text>
+<text x="670" y="1506" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">token_hash</text>
+<text x="895" y="1506" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(64)</text>
+<text x="1085" y="1506" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">PK</text>
+<rect x="656" y="1513" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="1534" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">user_id</text>
+<text x="895" y="1534" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="1534" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">FK</text>
+<text x="670" y="1562" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">admin_id</text>
+<text x="895" y="1562" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1085" y="1562" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b">FK</text>
+<rect x="656" y="1569" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="1590" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">guest_data</text>
+<text x="895" y="1590" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">jsonb</text>
+<text x="1085" y="1590" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<text x="670" y="1618" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">created_at</text>
+<text x="895" y="1618" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">timestamptz</text>
+<text x="1085" y="1618" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+<rect x="656" y="1625" width="443" height="28" fill="#f4f7fb"/>
+<text x="670" y="1646" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">expires_at</text>
+<text x="895" y="1646" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">timestamptz</text>
+<text x="1085" y="1646" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#17365b"></text>
+</g>
+<g id="swipes"><rect x="1270" y="136" width="445" height="158" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#923f1d" d="M1270 198v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1286" y="164" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">swipes</text>
+<text x="1286" y="187" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Решения о соседях</text>
+<text x="1285" y="222" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">actor_id</text>
+<text x="1510" y="222" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="222" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">PK FK</text>
+<rect x="1271" y="229" width="443" height="28" fill="#f4f7fb"/>
+<text x="1285" y="250" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">target_id</text>
+<text x="1510" y="250" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="250" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">PK FK</text>
+<text x="1285" y="278" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">action</text>
+<text x="1510" y="278" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(4)</text>
+<text x="1700" y="278" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d"></text>
+</g>
+<g id="matches"><rect x="1270" y="407" width="445" height="186" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#923f1d" d="M1270 469v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1286" y="435" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">matches</text>
+<text x="1286" y="458" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Взаимные пары</text>
+<text x="1285" y="493" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="1510" y="493" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="493" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">PK</text>
+<rect x="1271" y="500" width="443" height="28" fill="#f4f7fb"/>
+<text x="1285" y="521" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">first_id</text>
+<text x="1510" y="521" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="521" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">FK U1</text>
+<text x="1285" y="549" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">second_id</text>
+<text x="1510" y="549" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="549" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">FK U1</text>
+<rect x="1271" y="556" width="443" height="28" fill="#f4f7fb"/>
+<text x="1285" y="577" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">created_at</text>
+<text x="1510" y="577" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">timestamptz</text>
+<text x="1700" y="577" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d"></text>
+</g>
+<g id="match_messages"><rect x="1270" y="704" width="445" height="214" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#923f1d" d="M1270 766v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1286" y="732" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">match_messages</text>
+<text x="1286" y="755" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Переписка пары</text>
+<text x="1285" y="790" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="1510" y="790" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="790" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">PK</text>
+<rect x="1271" y="797" width="443" height="28" fill="#f4f7fb"/>
+<text x="1285" y="818" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">match_id</text>
+<text x="1510" y="818" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="818" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">FK</text>
+<text x="1285" y="846" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">sender_id</text>
+<text x="1510" y="846" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="846" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d">FK</text>
+<rect x="1271" y="853" width="443" height="28" fill="#f4f7fb"/>
+<text x="1285" y="874" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">body</text>
+<text x="1510" y="874" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(1000)</text>
+<text x="1700" y="874" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d"></text>
+<text x="1285" y="902" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">created_at</text>
+<text x="1510" y="902" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">timestamptz</text>
+<text x="1700" y="902" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#923f1d"></text>
+</g>
+<g id="favorites"><rect x="1270" y="1078" width="445" height="130" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#155193" d="M1270 1140v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1286" y="1106" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">favorites</text>
+<text x="1286" y="1129" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Избранное</text>
+<text x="1285" y="1164" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">user_id</text>
+<text x="1510" y="1164" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="1164" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193">PK FK</text>
+<rect x="1271" y="1171" width="443" height="28" fill="#f4f7fb"/>
+<text x="1285" y="1192" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">listing_id</text>
+<text x="1510" y="1192" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="1192" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193">PK FK</text>
+</g>
+<g id="buddy_conversations"><rect x="1270" y="1450" width="445" height="130" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#584488" d="M1270 1512v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1286" y="1478" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">buddy_conversations</text>
+<text x="1286" y="1501" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Диалоги с Buddy</text>
+<text x="1285" y="1536" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="1510" y="1536" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="1536" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488">PK</text>
+<rect x="1271" y="1543" width="443" height="28" fill="#f4f7fb"/>
+<text x="1285" y="1564" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">user_id</text>
+<text x="1510" y="1564" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="1700" y="1564" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488">FK UK</text>
+</g>
+<g id="seed_state"><rect x="1885" y="136" width="445" height="158" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#43586f" d="M1885 198v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1901" y="164" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">seed_state</text>
+<text x="1901" y="187" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Версия набора</text>
+<text x="1900" y="222" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="2125" y="222" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="222" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#43586f">PK</text>
+<rect x="1886" y="229" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="250" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">version</text>
+<text x="2125" y="250" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="250" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#43586f"></text>
+<text x="1900" y="278" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">server_mode</text>
+<text x="2125" y="278" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="2315" y="278" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#43586f"></text>
+</g>
+<g id="housing_listings"><rect x="1885" y="914" width="445" height="466" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#155193" d="M1885 976v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1901" y="942" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">housing_listings</text>
+<text x="1901" y="965" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Объявления</text>
+<text x="1900" y="1000" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="2125" y="1000" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="1000" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193">PK</text>
+<rect x="1886" y="1007" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1028" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">slug</text>
+<text x="2125" y="1028" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(80)</text>
+<text x="2315" y="1028" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193">UK</text>
+<text x="1900" y="1056" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">title</text>
+<text x="2125" y="1056" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(120)</text>
+<text x="2315" y="1056" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<rect x="1886" y="1063" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1084" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">district</text>
+<text x="2125" y="1084" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(80)</text>
+<text x="2315" y="1084" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<text x="1900" y="1112" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">metro</text>
+<text x="2125" y="1112" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(80)</text>
+<text x="2315" y="1112" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<rect x="1886" y="1119" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1140" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">kind</text>
+<text x="2125" y="1140" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(12)</text>
+<text x="2315" y="1140" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<text x="1900" y="1168" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">description</text>
+<text x="2125" y="1168" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">text</text>
+<text x="2315" y="1168" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<rect x="1886" y="1175" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1196" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">total_rent</text>
+<text x="2125" y="1196" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="1196" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<text x="1900" y="1224" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">occupants</text>
+<text x="2125" y="1224" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="1224" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<rect x="1886" y="1231" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1252" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">extras</text>
+<text x="2125" y="1252" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="1252" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<text x="1900" y="1280" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">allows_pets</text>
+<text x="2125" y="1280" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="2315" y="1280" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<rect x="1886" y="1287" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1308" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">allows_smoking</text>
+<text x="2125" y="1308" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="2315" y="1308" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<text x="1900" y="1336" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">media_key</text>
+<text x="2125" y="1336" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(32)</text>
+<text x="2315" y="1336" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+<rect x="1886" y="1343" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1364" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">published</text>
+<text x="2125" y="1364" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">boolean</text>
+<text x="2315" y="1364" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#155193"></text>
+</g>
+<g id="buddy_messages"><rect x="1885" y="1450" width="445" height="298" rx="11" fill="white" stroke="#b3c4d6" stroke-width="1.5"/>
+<path fill="#584488" d="M1885 1512v-51q0 -11 11 -11h423q11 0 11 11v51Z"/>
+<text x="1901" y="1478" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="23" font-weight="700" fill="white">buddy_messages</text>
+<text x="1901" y="1501" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="white">Вопросы и ответы Buddy</text>
+<text x="1900" y="1536" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">id</text>
+<text x="2125" y="1536" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="1536" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488">PK</text>
+<rect x="1886" y="1543" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1564" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">conversation_id</text>
+<text x="2125" y="1564" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="1564" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488">FK U1</text>
+<text x="1900" y="1592" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">request_id</text>
+<text x="2125" y="1592" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(36)</text>
+<text x="2315" y="1592" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488">U1</text>
+<rect x="1886" y="1599" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1620" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">question</text>
+<text x="2125" y="1620" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">text</text>
+<text x="2315" y="1620" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488"></text>
+<text x="1900" y="1648" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">answer</text>
+<text x="2125" y="1648" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">text</text>
+<text x="2315" y="1648" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488"></text>
+<rect x="1886" y="1655" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1676" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">status</text>
+<text x="2125" y="1676" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">varchar(8)</text>
+<text x="2315" y="1676" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488"></text>
+<text x="1900" y="1704" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">attempt</text>
+<text x="2125" y="1704" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">integer</text>
+<text x="2315" y="1704" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488"></text>
+<rect x="1886" y="1711" width="443" height="28" fill="#f4f7fb"/>
+<text x="1900" y="1732" text-anchor="start" font-family="Menlo,Consolas,monospace" font-size="18" font-weight="400" fill="#172941">started_at</text>
+<text x="2125" y="1732" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#43586f">timestamptz</text>
+<text x="2315" y="1732" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#584488"></text>
+</g>
+<text x="40" y="1047" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#086454">Составная ссылка F2</text>
+<text x="40" y="1080" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Вуз и корпус проверяются вместе.</text>
+<text x="40" y="1112" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Один вуз разрешено указать отдельно.</text>
+<text x="1270" y="338" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#923f1d">Одно решение на направление.</text>
+<text x="1270" y="370" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Для пары нужны два встречных лайка.</text>
+<text x="1270" y="966" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#923f1d">История принадлежит одной паре.</text>
+<text x="1270" y="998" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Отправитель должен быть её участником.</text>
+<text x="1270" y="1260" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#155193">Общее жильё</text>
+<text x="1270" y="1293" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Получаем пересечение двух списков</text>
+<text x="1270" y="1325" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">избранного при открытии страницы.</text>
+<text x="1270" y="1357" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Отдельной таблицы для него нет.</text>
+<text x="1885" y="344" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#43586f">Одна запись на базу</text>
+<text x="1885" y="377" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Фиксирует версию после загрузки.</text>
+<text x="1885" y="409" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Повторный запуск сохраняет изменения.</text>
+<text x="1885" y="527" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#17365b">Один сеанс — один субъект</text>
+<text x="1885" y="560" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Участник, администратор или гость.</text>
+<text x="1885" y="592" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Временные действия гостя хранятся</text>
+<text x="1885" y="624" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">в guest_data отдельно от анкет.</text>
+<text x="1885" y="751" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#086454">Приватность поиска</text>
+<text x="1885" y="784" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Только свой назначенный корпус</text>
+<text x="1885" y="816" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">и добровольная отметка автора.</text>
+<text x="1885" y="848" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#43586f">Частота ночёвок на неё не влияет.</text>
+<path d="M40 1790H2330" stroke="#b3c4d6" stroke-width="2"/>
+<text x="40" y="1835" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#17365b">PK   первичный ключ      FK   внешний ключ      UK   уникальный ключ</text>
+<text x="2330" y="1835" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#43586f">U1–U3 — уникальные ключи. F1, F2 — внешние. Общая метка объединяет поля одной таблицы.</text>
+</svg>
