@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "identity.html" import avatar %}
+{% from "listing_components.html" import gallery, summary %}
+{% from "forms.html" import select_field %}
+{% block title %}Попробовать подбор · DormBuddy{% endblock %}
+{% block content %}
+<div class="stack">
+  <div class="page-heading">
+    <h1>{{ 'Сосед по общежитию' if dorm else 'Сосед для аренды' }}</h1>
+    <p>Ты смотришь пример от лица {{ 'Нади' if dorm else 'Саши' }}. Выбор доступен только тебе в течение 30 минут. Участники не получат уведомлений.</p>
+  </div>
+  {% if dorm %}
+    <section class="surface form-section stack" id="visibility">
+      <h2>{{ dorm.name }}</h2>
+      <p>{{ dorm.address }} · м. {{ dorm.metro }}</p>
+      <p>Поиск «Живут в другом месте» доступен только участникам с назначением в тот же корпус. Здесь можно проверить настройки своей видимости. Сам список закрыт для гостей.</p>
+      <form method="post" class="stack" action="/try/action">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {{ select_field('overnights','Как часто ночую в общежитии',overnight_choices.items(),state.overnights,{}) }}
+        <label class="check"><input type="checkbox" name="consent" value="yes"{% if state.consent %} checked{% endif %}>Я числюсь в этом общежитии, но живу в другом месте. Хочу быть видимым в этом поиске.</label>
+        <p>Частота ночёвок сама по себе ничего не включает. Сними отметку и сохрани, чтобы отозвать согласие.</p>
+        <div class="actions"><button class="button secondary" name="action" value="consent">Сохранить выбор</button>
+        <strong role="status">{{ 'В примере видимость включена' if state.consent else 'Видимость выключена' }}</strong></div>
+      </form>
+    </section>
+  {% endif %}
+  <section class="surface candidate stack" id="candidate">
+    <div class="candidate-header">
+      <div class="identity">{{ avatar(candidate) }}
+        <div><h2>{{ candidate.display_name }}</h2><p>{{ dorm.name if dorm else candidate.district }}</p></div>
+      </div>
+      {% if recommendation and recommendation.display_score is not none %}
+        <div class="score"><strong>{{ recommendation.display_score }}<span>%</span></strong><span>Совместимость</span></div>
+      {% endif %}
+    </div>
+    <p>{{ candidate.bio }}</p>
+    {% if recommendation %}
+      <ul class="check-list">{% for note in recommendation.conditions %}<li>{{ note }}</li>{% endfor %}</ul>
+      <details>
+        <summary>Сравнить привычки</summary>
+        <ul class="comparison-list">{% for item in recommendation.comparisons %}<li><strong>{{ item.label }}</strong><span>{{ me.display_name }} — {{ item.own }}. {{ candidate.display_name }} — {{ item.other }}.</span></li>{% endfor %}</ul>
+      </details>
+      {% if not state.matched %}
+        <p>В этом примере встречный лайк уже есть. После твоего ответа появится пара{% if not dorm %} и откроются варианты, которые вы сохранили вместе{% endif %}.</p>
+        <form method="post" action="/try/action"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="button primary" name="action" value="like">Нравится</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </section>
+  {% if state.matched %}
+    <section class="surface form-section stack" id="outcome" role="status">
+      <h2>У вас взаимная симпатия!</h2>
+      {% if dorm %}
+        <p>Участники пары могут обсудить выбор комнаты в личном диалоге. Само знакомство не бронирует комнату и не передаёт место.</p>
+      {% else %}
+        <h3>Общее жильё</h3>
+        {% for listing in shared %}<a href="#flat-{{ listing.id }}">{{ listing.title }}</a>
+        {% else %}<p>Общих вариантов пока нет. Сохрани квартиру, чтобы проверить, совпал ли выбор.</p>{% endfor %}
+      {% endif %}
+      <p>Для личной переписки нужна своя анкета.</p>
+    </section>
+  {% endif %}
+  {% if not dorm %}
+    <h2>Квартиры для двоих и троих</h2>
+    <div class="listing-grid">
+      {% for item in listings %}
+        <article class="surface listing-card" id="flat-{{ item.id }}">
+          {{ gallery(item, loop.first) }}<h3>{{ item.title }}</h3>{{ summary(item,kinds,share) }}
+          <form method="post" action="/try/action">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="listing_id" value="{{ item.id }}">
+            {% set saved = item.id in state.favorites %}
+            <button class="button secondary full" name="action" value="{{ 'remove' if saved else 'add' }}" aria-pressed="{{ 'true' if saved else 'false' }}">{{ 'Убрать из избранного' if saved else 'В избранное' }}</button>
+          </form>
+        </article>
+      {% else %}<p>Пока нет доступных квартир.</p>{% endfor %}
+    </div>
+  {% endif %}
+  <form method="post" action="/try/action" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p>При смене примера текущий выбор очистится. Он не переносится в постоянную анкету.</p>
+    <div class="actions">
+      <button class="button secondary" name="action" value="switch">Попробовать {{ 'аренду' if dorm else 'общежитие' }}</button>
+      <a class="button primary" href="/register">Создать аккаунт</a><a href="/login">Войти</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

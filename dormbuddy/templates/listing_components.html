@@ -1,23 +1,52 @@
+{% macro gallery(listing, first=false, full=false) %}
+  {% set cover = photo(listing.media_key) %}
+  <div class="gallery" aria-label="Фотографии · {{ listing.title }}" role="group">
+    <img width="{{ cover.width }}" height="{{ cover.height }}" src="{{ cover.src if full else cover.thumb }}"
+         alt="{{ cover.alt }}" loading="{{ 'eager' if first else 'lazy' }}" decoding="async">
+    {% if cover.gallery %}
+      <div class="gallery-controls" hidden>
+        <button type="button" aria-label="Предыдущее фото · {{ listing.title }}" data-direction="-1">‹</button>
+        <span aria-live="polite">1 / {{ 1 + cover.gallery|length }}</span>
+        <button type="button" aria-label="Следующее фото · {{ listing.title }}" data-direction="1">›</button>
+      </div>
+      <template>
+        {% for image in [cover] + cover.gallery|list %}
+          <a href="{{ image.src if full else image.thumb }}">{{ image.alt }}</a>
+        {% endfor %}
+      </template>
+      <noscript>{% for image in cover.gallery %}<a href="{{ image.src }}">{{ image.alt }}</a>{% endfor %}</noscript>
+    {% endif %}
+  </div>
+{% endmacro %}
+
 {% macro summary(listing, kinds, share) %}
-  <div class="listing-meta"><span>{{ kinds[listing.kind] }}</span><span class="training">Учебное объявление</span></div>
   <p class="listing-location">{{ listing.district }} · м. {{ listing.metro }}</p>
   <p class="listing-price"><strong>{{ share(listing) | rubles }}</strong> / мес. за жильца</p>
   <dl class="listing-costs">
-    <div><dt>Вся аренда</dt><dd>{{ listing.total_rent | rubles }} / мес.</dd></div>
+    <div><dt>{{ kinds[listing.kind] }} целиком</dt><dd>{{ listing.total_rent | rubles }} / мес.</dd></div>
     <div><dt>Число жильцов</dt><dd>{{ listing.occupants }}</dd></div>
-    <div><dt>Доп. расходы на всё жильё</dt><dd>{{ listing.extras | rubles }} / мес.</dd></div>
+    <div><dt>Доп. расходы на всех</dt><dd>{{ listing.extras | rubles }} / мес.</dd></div>
   </dl>
   <p class="listing-rules">{{ 'С питомцами можно' if listing.allows_pets else 'Без питомцев' }} · {{ 'Курение разрешено' if listing.allows_smoking else 'Без курения' }}</p>
 {% endmacro %}
 
-{% macro favorite_button(listing, favorites, csrf, source, query='') %}
-<form action="/housing/{{ listing.id }}/favorite{% if query %}?{{ query }}{% endif %}" method="post">
+{% macro favorite_button(listing, favorites, csrf, source, query='', match_id=none) %}
+<form action="/housing/{{ listing.id }}/favorite{% if query %}?{{ query }}{% endif %}" method="post" class="favorite" data-id="{{ listing.id }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="source" value="{{ source }}">
-  {% set saved = listing.id in favorites %}
-  <button type="submit" name="action" value="{{ 'remove' if saved else 'add' }}" class="button secondary">
-    <span aria-hidden="true">{{ '★' if saved else '☆' }}</span>
-    {{ 'Убрать из избранного' if saved else 'В избранное' }}
+  {% if match_id %}<input type="hidden" name="match_id" value="{{ match_id }}">{% endif %}
+  {% set saved = source == 'shared' or listing.id in favorites %}
+  <button type="submit" name="action" value="{{ 'remove' if saved else 'add' }}" class="button secondary full"
+    aria-label="{{ 'Убрать из избранного' if saved else 'В избранное' }} · {{ listing.title }}"
+    aria-pressed="{{ 'true' if saved else 'false' }}">
+    <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true">
+      <path d="M12 21 3 12C-2 4 8 0 12 7 16 0 26 4 21 12Z"/>
+    </svg>
+    <span class="favorite-labels"><span>В избранное</span><span>Убрать из избранного</span></span>
   </button>
 </form>
+{% endmacro %}
+
+{% macro feedback() %}
+<div class="feedback" aria-live="polite" aria-atomic="true"></div>
 {% endmacro %}

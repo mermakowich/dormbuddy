@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block heading %}Активность{% endblock %}
+{% block panel %}
+<div class="tabs">{% for key, label in [('matches', 'Совпадения'), ('favorites','Сохранения'), ('guests','Гости')] %}<a href="/admin/activity?kind={{ key }}"{% if key == kind %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div>
+{% if kind == 'matches' %}
+  <p>История создания пар. Доступ к сообщениям есть только у собеседников.</p>
+  {% for id, created in rows %}<article class="surface match-item"><h2>Пара № {{ id }}</h2><span>{{ created.strftime('%d.%m.%Y %H:%M') }} UTC</span></article>
+  {% else %}<p class="notice">Совпадений пока нет.</p>{% endfor %}
+{% elif kind == 'favorites' %}
+  <p>Сколько раз сохранили каждое объявление, включая архив. При снятии с публикации связь сохраняется.</p>
+  {% for title, count in rows %}<article class="surface match-item"><h2>{{ title }}</h2><strong>{{ count }}</strong></article>
+  {% else %}<p class="notice">Сохранений пока нет.</p>{% endfor %}
+{% else %}
+  <p>Показаны только действующие временные сеансы и действия в них.</p>
+  {% for mode, matched, count, until in rows %}<article class="surface match-item">
+    <h2>{{ 'Аренда' if mode == 'rent' else 'Общежитие' }} до {{ until.strftime('%H:%M') }} UTC</h2>
+    <p>{{ 'Есть совпадение' if matched else 'Пока без пары' }} · Сохранений {{ count }}</p>
+  </article>{% else %}<p class="notice">Сейчас нет активных гостей.</p>{% endfor %}
+{% endif %}
+{% endblock %}

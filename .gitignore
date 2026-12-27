@@ -15,3 +15,18 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+.local/
+.progress/
+*.env
+screenshots/
+
+# Локальные копии баз и серверные секреты
+*.dump
+*.backup
+*.sql.gz
+*.sql.zst
+*.pgpass
+*.p12
+backups/
+pgdata/
+secrets/

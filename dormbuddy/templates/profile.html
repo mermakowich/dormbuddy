@@ -10,21 +10,48 @@
 </div>
 {% if saved %}<div class="notice success" role="status">Анкета сохранена. <a href="/neighbors">Посмотреть рекомендации</a></div>{% endif %}
 {% if errors %}<p class="notice danger" role="alert">Проверь отмеченные поля.</p>{% endif %}
-<form method="post" action="/profile" class="stack" data-profile>
+<form method="post" action="/profile" class="stack" data-profile
+      data-assigned="{{ user.profile.dormitory_id if user.profile and user.profile.dormitory_id else '' }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="consent_version" value="{{ values.consent_version }}">
   <section class="surface form-section">
     <h2>Где ищешь соседа</h2>
     <div class="form-grid">
       {{ field('display_name', 'Имя для соседей', values, errors, required=true) }}
       {{ select_field('mode', 'Режим подбора', [('rent', 'Аренда'), ('dorm', 'Общежитие')], values.mode, errors, none) }}
+      {{ select_field('category', 'Статус в вузе', categories.items(), values.category, errors) }}
+      {{ select_field('published', 'Видимость анкеты', [('yes', 'Показывать в подборе'), ('no', 'Скрыть из подбора')], values.published, errors, none) }}
+      <label class="field span-all" for="bio">О себе
+        <textarea id="bio" name="bio" rows="3" maxlength="500" {{ invalid('bio', errors) }}>{{ values.bio }}</textarea>
+        <small>Можно использовать псевдоним. Оставь контакты, номер комнаты и расписание за пределами анкеты.</small>
+        {{ issue('bio', errors) }}
+      </label>
+      <p class="muted span-all" id="category-note" aria-live="polite"></p>
       <div data-mode="rent">
         {{ field('district', 'Район Москвы', values, errors) }}
       </div>
       {{ select_field('university_id', 'Вуз', university_choices, values.university_id, errors, 'Выбери вуз') }}
       <div class="form-grid span-all" data-mode="dorm">
-        <label class="field" for="dormitory_id">Общежитие
+        <details class="directory span-all">
+          <summary>Найти корпус по названию, адресу или метро</summary>
+          <label class="field" hidden data-search>Поиск корпуса
+            <input id="dorm-search" type="search" maxlength="80" placeholder="Например, Горняки или М1">
+          </label>
+          <ul class="directory-list">
+            {% for university in universities %}{% for dorm in university.dormitories %}
+              <li data-address="{{ dorm.id }}" data-university="{{ university.id }}" data-aliases="{{ dorm.aliases or '' }} {{ dorm.code or '' }}">
+                <div><strong>{{ dorm.name }}</strong>
+                  {% if dorm.address %}<p>{{ dorm.address }} · м. {{ dorm.metro }}</p>{% endif %}
+                </div>
+                <button hidden type="button" class="button secondary" aria-label="Выбрать {{ dorm.name }}">Выбрать</button>
+              </li>
+            {% endfor %}{% endfor %}
+          </ul>
+          <p hidden data-empty>Корпус не найден. Попробуй другое название или станцию метро.</p>
+        </details>
+        <label class="field" for="dormitory_id">Назначенный корпус
           <select id="dormitory_id" name="dormitory_id" {{ invalid('dormitory_id', errors) }}>
-            <option value="">Выбери общежитие</option>
+            <option value="">Пока не назначен</option>
             {% for university in universities %}
               <optgroup label="{{ university.name }}" data-university="{{ university.id }}">
                 {% for dorm in university.dormitories %}
@@ -35,8 +62,21 @@
           </select>
           {{ issue('dormitory_id', errors) }}
         </label>
-        {{ select_field('dorm_scope', 'Где искать', [('dormitory', 'В моём общежитии'), ('university', 'Во всех общежитиях моего вуза')], values.dorm_scope or 'dormitory', errors, none) }}
-        <p class="muted span-all">Мы помогаем найти потенциального соседа. Расселением занимается вуз.</p>
+        {{ select_field('dorm_scope', 'Где искать', [('dormitory', 'В моём общежитии'), ('university', 'Согласен на поиск по всему вузу')], values.dorm_scope or 'dormitory', errors, none) }}
+        <p class="muted span-all" data-address-label></p>
+        <p class="muted span-all">Пока корпус не назначен, знакомиться можно только по вузу и с согласия обоих. Расселением занимается вуз.</p>
+        {{ select_field('overnights', 'Как часто ночую в общежитии', overnight_choices.items(), values.overnights, errors) }}
+        <div class="span-all stack">
+          <h3>Живут в другом месте</h3>
+          <p>Дополнительный поиск для тех, кому уже назначили корпус. Частота ночёвок сама по себе не включает видимость.</p>
+          <label class="check" data-consent>
+            <input type="checkbox" name="lives_elsewhere" value="yes" id="lives_elsewhere"
+              {% if values.lives_elsewhere == 'yes' %}checked{% endif %} {{ invalid('lives_elsewhere', errors) }}>
+            Я числюсь в этом общежитии, но живу в другом месте. Хочу, чтобы меня могли найти в этом разделе жители моего корпуса.
+          </label>
+          {{ issue('lives_elsewhere', errors) }}
+          <small>Чтобы отозвать согласие, сними отметку и сохрани анкету. Смена корпуса, вуза, режима или скрытие анкеты также отключает видимость. После смены корпуса сначала сохрани анкету.</small>
+        </div>
       </div>
       <div class="form-grid span-all" data-mode="rent">
         <p class="muted span-all">Месячная доля аренды на одного жильца, без дополнительных расходов.</p>
@@ -66,7 +106,7 @@
   </section>
   <section class="surface form-section">
     <h2>Контекст для Buddy</h2>
-    <p class="muted">Используется в твоём диалоге с Buddy.</p>
+    <p class="muted">Этап переезда виден и в карточке для соседей. Интересы доступны только тебе и Buddy.</p>
     <div class="form-grid">
       {{ select_field('move_stage', 'Этап переезда', move_stages.items(), values.move_stage, errors) }}
       {{ field('interests', 'Интересы', values, errors, limit=240) }}

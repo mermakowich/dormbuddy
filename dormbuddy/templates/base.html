@@ -4,27 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}DormBuddy{% endblock %}</title>
+  <meta name="description" content="Поиск соседей для аренды и общежитий в Москве. Сравни привычки и найди квартиры, которые вы оба сохранили.">
+  <meta name="theme-color" content="#effcf3">
+  <link rel="icon" href="/static/mascot.png">
+  <link rel="preload" href="/static/RobotoCondensed.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
+  {% block scripts %}{% endblock %}
 </head>
 <body>
 <a class="skip-link" href="#content">Перейти к содержанию</a>
 {% set path = request.url.path %}
-{% if user %}
+{% if path not in ['/login', '/register'] %}
 <header class="topbar">
   <div class="header-inner">
-    <a class="wordmark" href="/neighbors" aria-label="DormBuddy — соседи"><span>Dorm</span>Buddy</a>
-    <nav aria-label="Разделы DormBuddy">
-      {% for href, label in [('/neighbors', 'Соседи'), ('/housing', 'Жильё'), ('/matches', 'Совпадения'), ('/buddy', 'Buddy'), ('/profile', 'Профиль')] %}
-        {% set active = path.startswith(href) or (href == '/profile' and path == '/dormitory') %}
-        <a href="{{ href }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+    <a class="wordmark" href="{{ '/admin' if admin else '/try' if guest else '/neighbors' if user else '/' }}"><span>Dorm</span>Buddy</a>
+    {% if user and not guest and not admin %}
+    <nav class="user-nav" aria-label="Разделы DormBuddy">
+      {% for href, label, icon in [
+        ('/neighbors', 'Соседи', 'M9 10a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 21v-2a7 6 0 0 1 14 0v2M16 3a4 4 0 0 1 0 7M18 14q4 1 4 7'),
+        ('/housing', 'Жильё', 'M3 10 12 3 21 10V21H15V14H9V21H3Z'),
+        ('/matches', 'Совпадения', 'M12 21 3 12C-2 4 8 0 12 7 16 0 26 4 21 12Z'),
+        ('/buddy', 'Buddy', 'M3 17V8Q3 4 7 4H17Q21 4 21 8V14Q21 18 17 18H9L3 22ZM8 10h.1M16 10h.1M10 14q2 2 4 0'),
+        ('/profile', 'Профиль', 'M12 11a4.5 4.5 0 1 0 0-9 4.5 4.5 0 1 0 0 9M4 21a8 7 0 0 1 16 0Z')] %}
+        {% set active = path.startswith(href) or (href == '/profile' and path == '/dormitory') or (href == '/neighbors' and path.startswith('/elsewhere')) %}
+        <a href="{{ href }}" {% if active %}aria-current="page"{% endif %}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ icon }}"/></svg>
+          {{ label }}
+        </a>
       {% endfor %}
     </nav>
+    {% elif guest or admin %}
+    <strong>{{ 'Управление' if admin else 'Гостевой доступ' }}</strong>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button secondary">Выйти</button></form>
+    {% else %}
+    <div class="actions">
+      <a href="/login">Войти</a>
+      <a class="button secondary" href="/register">Создать аккаунт</a>
+    </div>
+    {% endif %}
   </div>
 </header>
 {% endif %}
 <main id="content" class="{% block main_class %}page{% endblock %}" tabindex="-1">
   {% block content %}{% endblock %}
 </main>
+{% if path != '/about' %}<footer class="footer actions">
+  <a href="/about">О проекте</a>
+  {% if path.startswith('/housing') or path.endswith('/housing') or path == '/' or guest %}
+    <a href="/static/media/attribution.html">Авторы фотографий</a>
+  {% endif %}
+</footer>{% endif %}
 </body>
 </html>

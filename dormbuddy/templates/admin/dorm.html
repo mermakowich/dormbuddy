@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% from "forms.html" import field %}
+{% from "admin/controls.html" import confirmation %}
+{% block heading %}{{ dorm.name }}{% endblock %}
+{% block panel %}
+<form method="post" class="surface form-section stack">
+  <p>Постоянный код {{ dorm.code }}. Анкеты останутся привязаны к этому корпусу.</p>
+  {% if errors %}<p role="alert" class="notice danger">Исправь отмеченные поля.</p>{% endif %}
+  {{ field('name','Название',values,errors,limit=120,required=true) }}
+  {{ field('address','Адрес в Москве',values,errors,limit=240,required=true) }}
+  {{ field('metro','Метро',values,errors,required=true) }}
+  {{ confirmation(csrf, 'directory', 'Проверил адрес и подтверждаю правку') }}
+  <div class="actions"><button class="button primary">Сохранить корпус</button><a href="/admin/dorms">К справочнику</a></div>
+</form>
+{% endblock %}

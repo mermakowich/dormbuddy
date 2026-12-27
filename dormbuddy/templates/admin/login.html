@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход в управление · DormBuddy{% endblock %}
+{% block content %}
+<section class="surface form-section stack">
+  <h1>Вход в управление</h1>
+  <p>Сеанс администратора длится 20 минут. После работы выйди из аккаунта.</p>
+  {% if errors %}<p role="alert" class="notice danger">{{ errors.credentials }}</p>{% endif %}
+  <form method="post" action="/admin/login" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field">Логин<input name="email" id="email" autocomplete="username" maxlength="80" required></label>
+    <label class="field">Пароль<input name="password" id="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    {% if server_mode %}<label class="field">Дополнительный ключ управления<input type="password" name="gate" id="gate" autocomplete="off" maxlength="128" required></label>{% endif %}
+    <div class="actions"><button class="button primary">Войти в управление</button><a href="/">На главную</a></div>
+  </form>
+</section>
+{% endblock %}

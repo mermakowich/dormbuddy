@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+{% from "forms.html" import field, select_field, invalid, issue %}
+{% from "admin/controls.html" import confirmation %}
+{% from "listing_components.html" import gallery, summary %}
+{% block heading %}{% if listing %}Объявление № {{ listing.id }}{% else %}Новое объявление{% endif %}{% endblock %}
+{% block panel %}
+{% if listing %}
+<div class="listing-grid">
+  <article class="surface listing-card">
+    {{ gallery(listing, true) }}
+    <h2>{{ listing.title }}</h2>
+    {{ summary(listing, kinds, share) }}
+    <p>{{ listing.description }}</p>
+  </article>
+  <form method="post" class="surface form-section stack" action="/admin/housing/{{ listing.id }}/publication">
+    <h2>{{ 'В каталоге' if listing.published else 'Скрыто из каталога' }}</h2>
+    <p>{% if listing.published %}После снятия квартира исчезнет из ленты, избранного и общих вариантов. Сохранения вернутся при повторной публикации.{% else %}После публикации участники увидят объявление. Проверь описание, фотографию и стоимость.{% endif %}</p>
+    {{ confirmation(csrf, 'publication', 'Подтверждаю смену статуса') }}
+    {% if listing.published %}
+      <button class="button danger" name="action" value="archive">Снять с публикации</button>
+    {% else %}
+      <button class="button primary" name="action" value="publish">Опубликовать</button>
+    {% endif %}
+  </form>
+</div>
+{% endif %}
+<form method="post" class="surface form-section stack">
+  {% if listing %}<h2>Правка объявления</h2>{% else %}<p>Сначала сохрани черновик. Затем проверь карточку и опубликуй её.</p>{% endif %}
+  {% if errors %}<p role="alert" class="notice danger">Исправь отмеченные поля.</p>{% endif %}
+  <div class="form-grid">
+    {{ field('title','Название',values,errors,limit=120,required=true) }}
+    {{ select_field('kind','Тип жилья',kinds.items(),values.kind,errors,none) }}
+    {{ field('district','Район',values,errors,required=true) }}
+    {{ field('metro','Метро',values,errors,required=true) }}
+    {{ field('total_rent','Аренда целиком, ₽ в месяц',values,errors,'number',required=true) }}
+    {% for key, label, low, high in [('occupants','Жильцов',1,12),('extras','Дополнительные расходы на всех, ₽ в месяц',0,1000000)] %}
+      <label class="field" for="{{ key }}">{{ label }}
+        <input type="number" id="{{ key }}" name="{{ key }}" value="{{ values.get(key,'') }}" min="{{ low }}" max="{{ high }}" step="1" required {{ invalid(key, errors) }}>
+        {{ issue(key, errors) }}
+      </label>
+    {% endfor %}
+    <label class="field span-all" for="description">Описание
+      <textarea name="description" id="description" maxlength="1500" required {{ invalid('description',errors) }}>{{ values.description }}</textarea>
+      {{ issue('description', errors) }}
+    </label>
+    <label class="check"><input type="checkbox" name="allows_pets" value="yes"{% if values.allows_pets %} checked{% endif %}>Можно с питомцами</label>
+    <label class="check"><input type="checkbox" name="allows_smoking" value="yes"{% if values.allows_smoking %} checked{% endif %}>Можно курить</label>
+  </div>
+  <label class="field" for="media_key">Фотография из медиатеки
+    <select id="media_key" name="media_key" required {{ invalid('media_key',errors) }}>
+      <option value="">Выбери фотографию</option>
+      {% for key, image in photos.items() %}
+        <option value="{{ key }}" data-preview="{{ image.thumb }}" data-alt="{{ image.alt }}"{% if key == values.media_key %} selected{% endif %}>{{ key[-3:] }} · {{ image.alt }}</option>
+      {% endfor %}
+    </select>
+    {{ issue('media_key',errors) }}
+  </label>
+  <img class="admin-preview" width="300" height="225"
+       {% if values.media_key in photos %}src="{{ photos[values.media_key].thumb }}" alt="{{ photos[values.media_key].alt }}"
+       {% else %}src="/static/media/fallback.svg" alt="" hidden{% endif %}>
+  {% if listing %}{{ confirmation(csrf, 'edit', 'Подтверждаю изменения объявления') }}
+  {% else %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endif %}
+  <div class="actions"><button class="button primary">{{ 'Сохранить изменения' if listing else 'Сохранить черновик' }}</button><a href="/admin/housing">К списку жилья</a></div>
+</form>
+{% endblock %}

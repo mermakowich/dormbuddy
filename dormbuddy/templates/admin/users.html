@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% from "admin/controls.html" import search, buttons %}
+{% from "forms.html" import select_field %}
+{% from "identity.html" import avatar %}
+{% block heading %}Участники{% endblock %}
+{% block panel %}
+<form class="surface form-section stack" method="get" action="/admin/users">
+  <div class="form-grid">
+    {{ search(q, 'Имя или номер участника') }}
+    {{ select_field('origin', 'Источник', [('seed','Исходные анкеты'),('new','Новые регистрации')], origin, {}, 'Все') }}
+    {{ select_field('state', 'Статус', [('enabled','Доступ открыт'),('blocked','Доступ приостановлен'),('hidden','Анкета снята')], state, {}, 'Все') }}
+    {{ select_field('mode', 'Поиск', [('rent','Аренда'),('dorm','Общежитие')], mode, {}, 'Все') }}
+    <label class="field">Корпус МИСИС<select name="dorm">
+      <option value="">Все</option><option value="pending"{% if dorm == 'pending' %} selected{% endif %}>Ждут назначения</option>
+      {% for item in dorms %}<option value="{{ item.id }}"{% if dorm == item.id|string %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+    </select></label>
+  </div>
+  {{ buttons('/admin/users') }}
+</form>
+{% for person in rows %}
+<article class="surface match-item">
+  <div class="identity">
+    {% if person.published %}{{ avatar(person) }}{% endif %}
+    <div><h2><a href="/admin/users/{{ person.id }}">{{ person.display_name or 'Участник' }} · № {{ person.id }}</a></h2>
+    <p class="muted">{{ 'Новая регистрация' if not person.is_seed else 'Исходная анкета' }}{% if person.published %} · {{ 'Аренда' if person.mode == 'rent' else person.dorm_name or 'Корпус пока не назначен' }}{% endif %}</p></div>
+  </div>
+  {% if person.blocked %}<strong>Доступ приостановлен</strong>{% elif not person.published %}<strong>Анкета скрыта</strong>{% endif %}
+  <a class="button secondary" href="/admin/users/{{ person.id }}">Открыть анкету</a>
+</article>
+{% else %}<p class="notice">Участники не найдены. Проверь фильтры.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Диалог · DormBuddy{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Диалог · {{ partner_name }}</h1>
+  <p>Этот диалог доступен только вашей паре. Не отправляй контакты, номер комнаты и расписание отсутствия.</p>
+</div>
+<div class="mode-strip"><a href="/matches">← К совпадениям</a><a href="/matches/{{ match_id }}/housing">Общее жильё</a></div>
+<section class="surface form-section stack">
+  {% if messages %}
+    <ol class="conversation" aria-label="Сообщения">
+    {% for item in messages %}
+      {% set mine = item.sender_id == user.id %}
+      <li><div class="bubble {{ 'user-bubble' if mine else 'buddy-bubble' }}">
+        <strong>{{ 'Ты' if mine else partner_name }}</strong>
+        <p>{{ item.body }}</p>
+        <small><time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at.strftime('%d.%m.%Y · %H:%M %Z') }}</time></small>
+      </div></li>
+    {% endfor %}
+    </ol>
+  {% else %}
+    <p>Начни знакомство. Например, спроси, что важно обсудить перед заселением.</p>
+  {% endif %}
+  <form method="post" class="stack" action="/matches/{{ match_id }}/chat" data-wait="Отправляем…">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field" for="body">Сообщение
+      <textarea id="body" name="body" rows="3" maxlength="1000" required {% if error %}aria-invalid="true" aria-describedby="chat-error"{% endif %}>{{ body or '' }}</textarea>
+    </label>
+    {% if error %}<p class="field-error" role="alert" id="chat-error">{{ error }}</p>{% endif %}
+    <div class="actions"><button type="submit" class="button primary">Отправить</button></div>
+  </form>
+</section>
+{% endblock %}

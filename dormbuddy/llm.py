@@ -19,7 +19,7 @@ class ProviderUnavailable(Exception):
 
 
 async def request_answer(settings: Settings, context: dict, history: list[dict], question: str) -> str:
-    key = settings.buddy_api_key.get_secret_value()
+    key = settings.buddy_api_key.get_secret_value().strip()
     if not key:
         raise ProviderUnavailable
     messages = [
@@ -29,7 +29,7 @@ async def request_answer(settings: Settings, context: dict, history: list[dict],
     ]
     try:
         async with asyncio.timeout(settings.buddy_timeout):
-            async with httpx.AsyncClient(timeout=settings.buddy_timeout) as client:
+            async with httpx.AsyncClient(timeout=settings.buddy_timeout, trust_env=False) as client:
                 response = await client.post(
                     settings.buddy_base_url.rstrip("/") + "/chat/completions",
                     headers={"Authorization": "Bearer " + key},
@@ -37,8 +37,10 @@ async def request_answer(settings: Settings, context: dict, history: list[dict],
                 )
                 response.raise_for_status()
                 answer = response.json()["choices"][0]["message"]["content"]
-    except (TimeoutError, httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as error:
+                # PostgreSQL в UTF-8 не принимает нулевой байт и одиночные суррогаты Unicode.
+                if not isinstance(answer, str) or not answer.strip() or "\0" in answer:
+                    raise ProviderUnavailable
+                answer.encode("utf-8")
+    except (TimeoutError, httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError) as error:
         raise ProviderUnavailable from error
-    if not isinstance(answer, str) or not answer.strip():
-        raise ProviderUnavailable
     return answer.strip()

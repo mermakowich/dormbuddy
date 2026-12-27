@@ -1,0 +1,14 @@
+{% macro confirmation(token, prefix, caption) %}
+  <input type="hidden" name="csrf" value="{{ token }}">
+  <label class="field" for="{{ prefix }}-reason">Причина изменения
+    <input id="{{ prefix }}-reason" name="reason" minlength="3" maxlength="200" required>
+    <small>Без имён, контактов и данных для входа. Причина останется в журнале.</small>
+  </label>
+  <label class="check"><input type="checkbox" name="confirm" value="yes" required>{{ caption }}</label>
+{% endmacro %}
+{% macro search(q, label) %}
+  <label class="field">{{ label }}<input type="search" name="q" value="{{ q }}" maxlength="120"></label>
+{% endmacro %}
+{% macro buttons(url) %}
+  <div class="actions"><button class="button primary">Найти</button><a class="button secondary" href="{{ url }}">Сбросить</a></div>
+{% endmacro %}

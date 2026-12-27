@@ -1,12 +1,19 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload, selectinload
 
 from .matching import PREFERENCE_FIELDS, REQUIRED_ANSWERS, SCALES, SLEEP, Questionnaire
-from .models import Dormitory, Profile, University
+from .models import Dormitory, Preferences, Profile, University, User
 from .web import DB, CurrentUser, Form, read_int, redirect, render
 
 router = APIRouter()
+CATEGORIES = {
+    "applicant": "Абитуриент", "freshman": "Первый курс", "student": "Студент старших курсов",
+    "master": "Магистрант", "postgraduate": "Аспирант", "teacher": "Преподаватель", "staff": "Сотрудник",
+}
+OVERNIGHTS = {
+    "often": "Часто", "sometimes": "Иногда", "rarely": "Редко", "never": "Не ночую",
+}
 HABITS = {
     "smokes": "Я курю",
     "allows_smoking": "Допускаю курение соседа",
@@ -21,10 +28,16 @@ MOVE_STAGES = {
 PROFILE_FIELDS = (
     "display_name", "mode", "district", "budget_min", "budget_max", "university_id",
     "dormitory_id", "dorm_scope", *REQUIRED_ANSWERS, "interests", "move_stage",
+    "bio", "category", "overnights", "lives_elsewhere", "published", "consent_version",
 )
 PROFILES_WITH_PREFERENCES = select(Profile).options(
     joinedload(Profile.preferences), joinedload(Profile.university), joinedload(Profile.dormitory)
 )
+
+
+def preference_values(profile: Profile) -> dict[str, str | int | None]:
+    # Без строки preferences все шесть ответов неизвестны.
+    return {key: getattr(profile.preferences, key, None) for key in PREFERENCE_FIELDS}
 
 
 def questionnaire(profile: Profile) -> Questionnaire:
@@ -38,15 +51,20 @@ def questionnaire(profile: Profile) -> Questionnaire:
         budget_min=profile.budget_min,
         budget_max=profile.budget_max,
         **{key: getattr(profile, key) for key in REQUIRED_ANSWERS},
-        preferences={key: getattr(profile.preferences, key) for key in PREFERENCE_FIELDS},
+        preferences=preference_values(profile),
     )
 
 
-def form_values(profile: Profile):
+def form_values(profile: Profile | None):
+    if profile is None:
+        profile = Profile(display_name="", mode="rent", dorm_scope="dormitory")
     values = {key: getattr(profile, key) for key in PROFILE_FIELDS}
+    values["published"] = "no" if profile.published is False else "yes"
+    values["lives_elsewhere"] = "yes" if profile.lives_elsewhere else "no"
+    values["consent_version"] = str(profile.consent_version or 0)
     for key in HABITS:
         values[key] = {None: "", True: "yes", False: "no"}[values[key]]
-    values.update({key: getattr(profile.preferences, key) for key in PREFERENCE_FIELDS})
+    values.update(preference_values(profile))
     return {key: str(value) if value is not None else "" for key, value in values.items()}
 
 
@@ -60,7 +78,8 @@ def profile_page(request, db, user, values, errors=None):
         university_choices=[(item.id, item.name) for item in universities],
         scale_choices={key: list(enumerate(options, 1)) for key, (_, options) in SCALES.items()},
         sleep=SLEEP, scales=SCALES, move_stages=MOVE_STAGES,
-        saved=request.query_params.get("saved") == "1" and not errors,
+        categories=CATEGORIES, overnight_choices=OVERNIGHTS,
+        saved=request.session.pop("profile_saved", False) and request.query_params.get("saved") == "1" and not errors,
     )
 
 
@@ -79,10 +98,12 @@ def view_profile(request: Request, db: DB, user: CurrentUser):
 def save_profile(request: Request, db: DB, user: CurrentUser, form: Form):
     keys = (*PROFILE_FIELDS, *PREFERENCE_FIELDS)
     values = {key: form.get(key, "").strip() for key in keys}
+    if any(len(form.getlist(key)) > 1 for key in keys):
+        raise HTTPException(400, "Поле анкеты передано несколько раз.")
     errors = {}
     updates = {}
     for key, limit, label in [
-        ("display_name", 80, "Имя"), ("district", 80, "Район"), ("interests", 240, "Интересы"),
+        ("display_name", 80, "Имя"), ("district", 80, "Район"), ("interests", 240, "Интересы"), ("bio", 500, "О себе"),
     ]:
         if len(values[key]) > limit:
             errors[key] = f"{label} — до {limit} символов."
@@ -99,6 +120,15 @@ def save_profile(request: Request, db: DB, user: CurrentUser, form: Form):
     if updates["move_stage"] and updates["move_stage"] not in MOVE_STAGES:
         errors["move_stage"] = "Выбери этап из списка."
 
+    for key, choices in (("category", CATEGORIES), ("overnights", OVERNIGHTS)):
+        if values[key] and values[key] not in choices:
+            errors[key] = "Выбери вариант из списка."
+        updates[key] = values[key] or None
+    if updates["mode"] != "dorm":
+        updates["overnights"] = None
+    for key in ("published", "lives_elsewhere"):
+        if values[key] not in {"yes", "no", ""}:
+            errors[key] = "Выбери допустимый вариант."
     maximum_id = 2_147_483_647
     university_id = read_int(values, "university_id", 1, maximum_id, errors, "Выбери вуз из списка.")
     if university_id and db.get(University, university_id) is None:
@@ -110,7 +140,7 @@ def save_profile(request: Request, db: DB, user: CurrentUser, form: Form):
             errors.setdefault("university_id", "Выбери вуз.")
         dormitory_id = read_int(values, "dormitory_id", 1, maximum_id, errors, "Выбери общежитие из списка.")
         dormitory = db.get(Dormitory, dormitory_id) if dormitory_id else None
-        if dormitory is None or dormitory.university_id != university_id:
+        if dormitory_id and (dormitory is None or dormitory.university_id != university_id):
             errors["dormitory_id"] = "Выбери общежитие этого вуза."
         updates["dormitory_id"] = dormitory_id
     elif updates["mode"] == "rent":
@@ -134,9 +164,30 @@ def save_profile(request: Request, db: DB, user: CurrentUser, form: Form):
         preferences[key] = read_int(values, key, 1, 5, errors, "Выбери вариант из списка.")
     if errors:
         return profile_page(request, db, user, values, errors)
+    # При двух одновременных сохранениях только один запрос создаст недостающие строки.
+    db.refresh(user, with_for_update=True)
+    if user.blocked:
+        raise HTTPException(403)
+    current = db.get(Profile, user.id, populate_existing=True)
+    if values["published"]:
+        updates["published"] = values["published"] == "yes"
+    else:
+        updates["published"] = current is None or current.published
+    old_assignment = current and current.dormitory_id
+    changed = old_assignment and (old_assignment != updates["dormitory_id"] or current.university_id != university_id)
+    updates["lives_elsewhere"] = bool(
+        values["lives_elsewhere"] == "yes" and updates["published"] and updates["dormitory_id"] and not changed
+    )
+    if updates["lives_elsewhere"] and values["consent_version"] != str(current.consent_version if current else 0):
+        raise HTTPException(409, "Анкета изменилась. Проверь видимость в обновлённой форме.")
+    if user.profile is None:
+        user.profile = Profile()
+    if user.profile.preferences is None:
+        user.profile.preferences = Preferences()
     for key, value in updates.items():
         setattr(user.profile, key, value)
     for key, value in preferences.items():
         setattr(user.profile.preferences, key, value)
     db.commit()
+    request.session["profile_saved"] = True
     return redirect("/profile?saved=1")

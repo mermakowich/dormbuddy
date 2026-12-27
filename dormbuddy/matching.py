@@ -1,4 +1,4 @@
-"""Pure roommate compatibility rules shared by the feed and swipe validation."""
+"""Общие правила совместимости для ленты и проверки свайпов."""
 
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -13,6 +13,7 @@ SCALES = {
 }
 PREFERENCE_FIELDS = ("sleep", *SCALES)
 REQUIRED_ANSWERS = ("smokes", "allows_smoking", "has_pet", "allows_pets")
+MIN_COMPARISONS_TO_DISPLAY = 3
 
 
 @dataclass(frozen=True)
@@ -48,8 +49,10 @@ class Recommendation:
     conditions: tuple[str, ...]
 
     @property
-    def display_score(self):
-        return round(self.score) if self.score is not None else None
+    def display_score(self) -> int | None:
+        if self.score is None or len(self.comparisons) < MIN_COMPARISONS_TO_DISPLAY:
+            return None
+        return round(self.score)
 
 
 def ready(person: Questionnaire) -> bool:
@@ -57,15 +60,17 @@ def ready(person: Questionnaire) -> bool:
         return False
     if person.mode == "rent":
         return person.budget_min is not None and person.budget_max is not None
-    return person.university_id is not None and person.dormitory_id is not None
+    return person.mode == "dorm" and person.university_id is not None and (
+        person.dormitory_id is not None or person.dorm_scope == "university"
+    )
 
 
 def accepts(person: Questionnaire, candidate: Questionnaire) -> bool:
     if candidate.smokes and not person.allows_smoking or candidate.has_pet and not person.allows_pets:
         return False
     if person.mode == "dorm":
-        return person.university_id == candidate.university_id and (
-            person.dorm_scope == "university" or person.dormitory_id == candidate.dormitory_id
+        return person.university_id is not None and person.university_id == candidate.university_id and (
+            person.dorm_scope == "university" or (person.dormitory_id is not None and person.dormitory_id == candidate.dormitory_id)
         )
     return candidate.budget_min <= person.budget_max and person.budget_min <= candidate.budget_max
 
@@ -100,7 +105,7 @@ def compare(left: Questionnaire, right: Questionnaire) -> Recommendation | None:
     conditions = ["Условия по курению и питомцам подходят обоим"]
     if left.mode == "rent":
         conditions.insert(0, "Диапазоны месячной доли пересекаются")
-    elif left.dormitory_id == right.dormitory_id:
+    elif left.dormitory_id is not None and left.dormitory_id == right.dormitory_id:
         conditions.insert(0, "Один вуз и общежитие")
     else:
         conditions.insert(0, "Один вуз, оба ищут по всему вузу")
@@ -113,8 +118,7 @@ def compare(left: Questionnaire, right: Questionnaire) -> Recommendation | None:
     score = None
     if comparisons:
         weights = (1,) * len(comparisons)
-        # Similarities are symmetric and both directions have the same initial weights.
-        # Their mean therefore equals either normalized directional score.
+        # При симметричных сходствах и одинаковых весах оценки обоих направлений равны.
         score = directed_score(comparisons, weights)
     return Recommendation(right.user_id, score, comparisons, tuple(conditions))
 

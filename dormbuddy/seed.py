@@ -1,97 +1,235 @@
-import os
+"""Полный набор V2. Старые или частично заполненные базы не изменяем."""
 
-from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert
+import argparse
+import getpass
+import re
+import sys
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from secrets import token_bytes
+
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from sqlalchemy import delete, func, insert, select, text
 from sqlalchemy.orm import Session
 
-from .auth import passwords
-from .db import get_engine
-from .models import Dormitory, Favorite, HousingListing, Preferences, Profile, University, User
+from .config import get_settings, strong_secret
+from .dataset import DORMS, FAVORITES, LISTINGS, TEST_EMAIL, VERSION, participants
+from .db import Base, get_engine
+from .models import (
+    Admin, Dormitory, Favorite, HousingListing, Preferences, Profile, SeedState, Swipe, University,
+    User, WebSession,
+)
 
-LISTINGS = [
-    dict(
-        slug="sokol-apartment", title="Двухкомнатная у Сокола", district="Сокол", metro="Сокол",
-        kind="apartment", total_rent=60_000, occupants=2, extras=4_800,
-        allows_pets=True, allows_smoking=False,
-        description="Две изолированные комнаты и общая кухня. Доля рассчитана на двух жильцов.",
-    ),
-    dict(
-        slug="academ-room", title="Комната на Академической", district="Академический", metro="Академическая",
-        kind="room", total_rent=25_000, occupants=1, extras=2_000,
-        allows_pets=False, allows_smoking=False,
-        description="Отдельная комната в общей квартире. Кухня и санузел общие.",
-    ),
-    dict(
-        slug="izmaylovo-apartment", title="Квартира в Измайлове", district="Измайлово", metro="Первомайская",
-        kind="apartment", total_rent=66_000, occupants=3, extras=5_700,
-        allows_pets=True, allows_smoking=False,
-        description="Три комнаты. Стоимость доли рассчитана для троих.",
-    ),
-    dict(
-        slug="sokol-room", title="Комната у Сокола", district="Сокол", metro="Аэропорт",
-        kind="room", total_rent=30_000, occupants=1, extras=2_300,
-        allows_pets=False, allows_smoking=True,
-        description="Комната на одного жильца. В учебном примере курение допустимо.",
-    ),
-    dict(
-        slug="lefortovo-apartment", title="Двухкомнатная в Лефортове", district="Лефортово", metro="Лефортово",
-        kind="apartment", total_rent=69_000, occupants=2, extras=6_000,
-        allows_pets=False, allows_smoking=False,
-        description="Две комнаты и общая гостиная. Дополнительные расходы указаны на всю квартиру.",
-    ),
-]
+PASSWORDS = PasswordHasher()
+# Сервер не принимает этот формат для входа. Одноразовые исходные байты нигде не сохраняются.
+DISABLED = re.compile(r"!disabled:[0-9a-f]{64}")
 
 
-def ensure(db, model, keys, values):
-    statement = insert(model).values(**values).on_conflict_do_nothing(index_elements=keys).returning(model.id)
-    new_id = db.scalar(statement)
-    if new_id is not None:
-        return new_id, True
-    return db.scalar(select(model.id).filter_by(**{key: values[key] for key in keys})), False
+class SeedError(RuntimeError):
+    pass
 
 
-def seed(db: Session, password: str):
-    misis, _ = ensure(db, University, ["name"], {"name": "НИТУ МИСИС"})
-    mgu, _ = ensure(db, University, ["name"], {"name": "МГУ"})
-    dormitories = [
-        ensure(db, Dormitory, ["university_id", "name"], {"university_id": university, "name": name})[0]
-        for university, name in [(misis, "Общежитие № 1"), (misis, "Общежитие № 2"), (mgu, "Учебное общежитие")]
-    ]
-    listings = {row["slug"]: ensure(db, HousingListing, ["slug"], row)[0] for row in LISTINGS}
+def _verify(encoded, password):
+    try:
+        return PASSWORDS.verify(encoded, password)
+    except (InvalidHashError, VerificationError):
+        return False
 
-    rent = {"mode": "rent", "district": "Сокол", "budget_min": 23_000, "budget_max": 32_000}
-    dorm = {"mode": "dorm", "university_id": misis, "dormitory_id": dormitories[0]}
-    regular = {"sleep": "early", "cleaning": 4, "guests": 2, "noise": 2, "cooking": 3, "sociability": 4}
-    users = [
-        ("alisa", "Алиса", rent | {"university_id": misis, "move_stage": "packing", "interests": "рисование"}, regular,
-         ["sokol-apartment", "academ-room"]),
-        ("boris", "Борис", rent | {"university_id": mgu, "budget_min": 27_000, "budget_max": 33_000},
-         regular | {"cleaning": 2, "guests": 3}, ["sokol-apartment", "izmaylovo-apartment"]),
-        ("vera", "Вера", rent | {"smokes": True}, regular, []),
-        ("artem", "Артём", rent | {"budget_min": 40_000, "budget_max": 45_000}, regular, []),
-        ("mila", "Мила", rent, {}, []),
-        ("nadya", "Надя", dorm, regular, []),
-        ("oleg", "Олег", dorm | {"dorm_scope": "university"}, regular | {"cooking": 4}, []),
-        ("sonya", "Соня", dorm | {"dormitory_id": dormitories[1], "dorm_scope": "university"}, regular, []),
-        ("timur", "Тимур", dorm | {"university_id": mgu, "dormitory_id": dormitories[2]}, regular, []),
-    ]
-    for login, name, context, preferences, favorites in users:
-        email = f"{login}@example.com"
-        if db.scalar(select(User.id).where(User.email == email)) is not None:
-            continue
-        user_id, created = ensure(db, User, ["email"], {"email": email, "password_hash": passwords.hash(password)})
-        if not created:
-            continue
-        habits = {"smokes": False, "allows_smoking": False, "has_pet": False, "allows_pets": True}
-        db.add(Profile(user_id=user_id, display_name=name, preferences=Preferences(**preferences), **(habits | context)))
-        db.add_all(Favorite(user_id=user_id, listing_id=listings[slug]) for slug in favorites)
-    db.commit()
+
+def _validate_server(db: Session, admin_password: str):
+    state = db.get(SeedState, 1)
+    if not state or state.version != VERSION or not state.server_mode or not strong_secret(admin_password):
+        raise SeedError("Для сервера требуется отдельный полный набор с безопасными настройками.")
+    admins = db.scalars(select(Admin)).all()
+    if len(admins) != 1 or admins[0].username != "admin" or not _verify(admins[0].password_hash, admin_password):
+        raise SeedError("Проверь серверные реквизиты администратора.")
+    identities = set()
+    for email, encoded, expiry in db.execute(
+        select(User.email, User.password_hash, User.password_expires_at).where(User.is_seed)
+    ):
+        if expiry is None:
+            allowed = DISABLED.fullmatch(encoded)
+        else:
+            try:
+                allowed = (
+                    email != TEST_EMAIL and encoded.startswith("$argon2id$")
+                    and not PASSWORDS.check_needs_rehash(encoded)
+                    and expiry <= datetime.now(UTC) + timedelta(hours=1)
+                )
+            except InvalidHashError:
+                allowed = False
+        if not allowed or encoded in identities:
+            raise SeedError("Запрещён общий или некорректный доступ к демонстрационным записям.")
+        identities.add(encoded)
+    if len(identities) != 1000 or not db.scalar(select(User.id).where(User.is_seed, User.email == TEST_EMAIL)):
+        raise SeedError("Нарушена целостность исходных учётных записей.")
+
+
+def assert_safe_dataset(db: Session):
+    cfg = get_settings()
+    if not cfg.server_mode:
+        raise SeedError("Проверка предназначена для серверного режима.")
+    _validate_server(db, cfg.admin_password.get_secret_value())
+
+
+def _fill(db: Session, password: str, server_mode: bool, admin_password: str):
+    misis, mgu = db.scalars(
+        insert(University).returning(University.id, sort_by_parameter_order=True),
+        [{"name": "НИТУ МИСИС"}, {"name": "МГУ"}],
+    )
+    dorm_ids = list(db.scalars(
+        insert(Dormitory).returning(Dormitory.id, sort_by_parameter_order=True),
+        [dict(university_id=misis, code=code, name=name, address=address, metro=metro, aliases=aliases)
+         for code, name, address, metro, aliases in DORMS],
+    ))
+    listing_ids = list(db.scalars(
+        insert(HousingListing).returning(HousingListing.id, sort_by_parameter_order=True), LISTINGS,
+    ))
+    db.add(Admin(username="admin", password_hash=PASSWORDS.hash(admin_password if server_mode else "admin")))
+    # Локально единственный закрытый пароль стенда, его соль меняется при каждом создании.
+    local_hash = None if server_mode else PASSWORDS.hash(password)
+    records = list(participants(misis, mgu, dorm_ids))
+    users = []
+    for alias, _, _ in records:
+        if server_mode:
+            encoded = "!disabled:" + sha256(token_bytes(32)).hexdigest()
+        else:
+            encoded = PASSWORDS.hash("test") if alias == "test" else local_hash
+        users.append(dict(email=f"{alias}@example.com", is_seed=True, password_hash=encoded))
+    user_ids = dict(db.execute(insert(User).returning(User.email, User.id), users).all())
+    ids = {alias: user_ids[f"{alias}@example.com"] for alias, _, _ in records}
+    db.execute(insert(Profile), [dict(user_id=ids[key], **profile) for key, profile, _ in records])
+    db.execute(insert(Preferences), [dict(user_id=ids[key], **prefs) for key, _, prefs in records])
+    db.execute(insert(Favorite), [
+        dict(user_id=ids[key], listing_id=listing_ids[index - 1])
+        for key, flats in FAVORITES.items() for index in flats
+    ])
+    db.add(Swipe(actor_id=ids["mila"], target_id=ids["test"], action="like"))
+    db.add(SeedState(id=1, version=VERSION, server_mode=server_mode))
+    db.flush()
+
+
+def seed(db: Session, password: str | None = None, *, server_mode=False, admin_password: str | None = None) -> bool:
+    if server_mode:
+        if password or not admin_password or not strong_secret(admin_password):
+            raise SeedError("Для серверного набора запрещён общий пароль. Проверь секрет администратора.")
+    elif password is None or not 10 <= len(password) <= 128:
+        raise SeedError("Задай DORMBUDDY_DEMO_PASSWORD от 10 до 128 символов.")
+    # Ключ включает схему, чтобы не блокировать независимые прогоны тестов.
+    with db.begin():
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtext(current_schema()), -216402)"))
+        state = db.get(SeedState, 1)
+        if state is not None:
+            if state.version != VERSION or server_mode != state.server_mode:
+                raise SeedError("Версия или окружение не совпадают. Создай отдельный стенд.")
+            if server_mode:
+                _validate_server(db, admin_password)
+            elif db.scalar(select(func.count(User.id)).where(User.is_seed)) != 1000 or not db.scalar(
+                select(Admin.id).where(Admin.username == "admin")
+            ):
+                raise SeedError("Набор неполный. Учётные записи не восстанавливались автоматически.")
+            return False
+        # До фиксации маркера не даём регистрации или вставкам вклиниться в импорт.
+        tables = sorted(Base.metadata.tables)
+        db.execute(text("LOCK TABLE " + ", ".join(tables) + " IN SHARE ROW EXCLUSIVE MODE"))
+        if any(db.scalar(select(select(table).exists())) for table in Base.metadata.tables.values()):
+            raise SeedError("Непустая база без отметки набора. Данные не изменены. Создай отдельный стенд.")
+        _fill(db, password, server_mode, admin_password)
+        if server_mode:
+            _validate_server(db, admin_password)
+    return True
+
+
+def is_fresh(db: Session) -> bool:
+    """Сверяем сценарии, все анкеты, ответы, справочник и объявления, не извлекая пароли."""
+    state = db.get(SeedState, 1)
+    if not state or state.version != VERSION or state.server_mode:
+        return False
+    if any(db.scalar(select(select(Base.metadata.tables[name]).exists())) for name in (
+        "web_sessions", "matches", "buddy_messages", "admin_audit",
+    )):
+        return False
+    schools = dict(db.execute(select(University.name, University.id)).all())
+    if set(schools) != {"НИТУ МИСИС", "МГУ"}:
+        return False
+    buildings = list(db.scalars(select(Dormitory).order_by(Dormitory.id)))
+    if [(d.code, d.name, d.address, d.metro, d.aliases) for d in buildings] != list(DORMS):
+        return False
+    if any(d.university_id != schools["НИТУ МИСИС"] for d in buildings):
+        return False
+    listings = list(db.scalars(select(HousingListing).order_by(HousingListing.id)))
+    if len(listings) != len(LISTINGS) or any(
+        not row.published or any(getattr(row, k) != v for k, v in expected.items())
+        for row, expected in zip(listings, LISTINGS)
+    ):
+        return False
+    users = {u.email: u.id for u in db.execute(select(User.email, User.id).where(User.is_seed, ~User.blocked))}
+    if len(users) != 1000 or db.scalar(select(func.count(User.id))) != 1000:
+        return False
+    profiles = {p.user_id: p for p in db.scalars(select(Profile))}
+    preferences = {p.user_id: p for p in db.scalars(select(Preferences))}
+    for alias, fields, answers in participants(schools["НИТУ МИСИС"], schools["МГУ"], [d.id for d in buildings]):
+        uid = users.get(f"{alias}@example.com")
+        profile, pref = profiles.get(uid), preferences.get(uid)
+        if not profile or not pref or not profile.published or profile.consent_version:
+            return False
+        if any(getattr(profile, k) != v for k, v in fields.items()) or any(
+            getattr(pref, k) != v for k, v in answers.items()
+        ):
+            return False
+    favorites = {(users[f"{key}@example.com"], listings[i-1].id) for key, flats in FAVORITES.items() for i in flats}
+    return (
+        set(db.execute(select(Favorite.user_id, Favorite.listing_id))) == favorites
+        and db.execute(select(Swipe.actor_id, Swipe.target_id, Swipe.action)).all()
+        == [(users["mila@example.com"], users[TEST_EMAIL], "like")]
+    )
+
+
+def issue(db: Session, email: str, password: str):
+    """Только локальная консоль владельца серверного окружения. Сеансы отзываются в той же транзакции."""
+    cfg = get_settings()
+    if not strong_secret(password) or password in (
+        cfg.admin_password.get_secret_value(), cfg.admin_gate.get_secret_value(), cfg.session_secret.get_secret_value(),
+    ):
+        raise SeedError("Нужен отдельный случайный пароль, от 32 до 128 символов.")
+    with db.begin():
+        db.get(SeedState, 1, with_for_update=True)
+        assert_safe_dataset(db)
+        user = db.scalar(select(User).where(
+            User.is_seed, User.email == email, User.email != TEST_EMAIL, ~User.blocked,
+        ).with_for_update())
+        if not user:
+            raise SeedError("Выбери доступную демонстрационную запись, кроме test.")
+        hashes = db.scalars(select(User.password_hash).where(User.is_seed, User.password_expires_at.is_not(None)))
+        if any(_verify(encoded, password) for encoded in hashes):
+            raise SeedError("Выбери новый уникальный пароль.")
+        user.password_hash = PASSWORDS.hash(password)
+        user.password_expires_at = datetime.now(UTC) + timedelta(hours=1)
+        db.execute(delete(WebSession).where(WebSession.user_id == user.id))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--issue", metavar="EMAIL", help="Задать временный пароль одному участнику на час")
+    args = parser.parse_args()
+    cfg = get_settings()
+    with Session(get_engine()) as db:
+        if args.issue:
+            if not cfg.server_mode or not sys.stdin.isatty() or not sys.stderr.isatty():
+                raise SeedError("Нужен серверный режим и интерактивный терминал владельца.")
+            issue(db, args.issue.strip().casefold(), getpass.getpass("Новый случайный пароль (от 32 символов): "))
+            print("Пароль действует один час, прежние сеансы участника закрыты.")
+            return
+        added = seed(
+            db, cfg.dormbuddy_demo_password.get_secret_value(), server_mode=cfg.server_mode,
+            admin_password=cfg.admin_password.get_secret_value(),
+        )
+        print("Набор загружен." if added else "Набор уже загружен. Изменения сохранены.")
 
 
 if __name__ == "__main__":
-    demo_password = os.environ.get("DORMBUDDY_DEMO_PASSWORD", "")
-    if not 10 <= len(demo_password) <= 128:
-        raise SystemExit("Set DORMBUDDY_DEMO_PASSWORD to a local demo password (10–128 characters).")
-    with Session(get_engine()) as session:
-        seed(session, demo_password)
-    print("Демонстрационные справочники, анкеты и объявления готовы.")
+    try:
+        main()
+    except SeedError as exc:
+        raise SystemExit(str(exc)) from None

@@ -1,9 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Соседи · DormBuddy{% endblock %}
+{% from "identity.html" import avatar, introduction %}
+{% block scripts %}<script src="/static/neighbors.js" defer></script>{% endblock %}
 {% block content %}
+<div id="deck" data-user="{{ user.id }}">
 <div class="page-heading">
   <h1>Соседи</h1>
-  <p>Найди человека, с которым комфортно жить.</p>
+  {% if elsewhere %}
+    <p><a href="/elsewhere">← Живут в другом месте</a></p>
+  {% elif profile.category == 'applicant' %}
+    <p>Поступаешь в Москву? Сравни условия и привычки будущих соседей.</p>
+  {% elif profile.category == 'postgraduate' %}
+    <p>Обсуди с соседом время для исследований и режим тишины.</p>
+  {% elif profile.category in ('teacher', 'staff') %}
+    <p>Сравни бытовые привычки и обсуди, как совместить рабочий график и отдых.</p>
+  {% else %}
+    <p>Найди человека, с которым комфортно жить.</p>
+  {% endif %}
 </div>
 <div class="mode-strip">
   <div class="tabs" aria-label="Режим подбора">
@@ -14,17 +27,42 @@
 </div>
 {% if profile.mode == 'dorm' and profile.university %}
   <div class="notice">
-    <strong>{{ profile.university.name }}{% if profile.dormitory %} · {{ profile.dormitory.name }}{% endif %}</strong>
-    <div>{{ 'Поиск по всем общежитиям вуза.' if profile.dorm_scope == 'university' else 'Поиск в твоём общежитии.' }}
+    <strong>{{ profile.university.name }}{% if profile.dormitory %} · {{ profile.dormitory.name }}{% if profile.dormitory.address %} · {{ profile.dormitory.address }} · м. {{ profile.dormitory.metro }}{% endif %}{% endif %}</strong>
+    <div>{% if not profile.dormitory_id %}Без назначения доступен поиск по вузу с согласия обоих.
+    {% elif profile.dorm_scope == 'university' %}Поиск по всему вузу.
+    {% else %}Поиск в твоём общежитии.{% endif %}
     Расселением занимается вуз.</div>
   </div>
 {% endif %}
+{% if ready and not elsewhere %}
+  <div class="mode-strip">
+    <details class="quick-search" {% if q %}open{% endif %}>
+      <summary>Найти по имени или номеру анкеты</summary>
+      <form class="actions" method="get" action="/neighbors">
+        <label class="field">Имя или #ID<input value="{{ q or '' }}" name="q" maxlength="80"></label>
+        <button class="button secondary">Найти</button>
+        {% if q %}<a href="/neighbors">Сбросить поиск</a>{% endif %}
+      </form>
+    </details>
+    {% if profile.mode == 'dorm' and profile.dormitory_id and profile.published %}
+      <a class="button secondary" href="/elsewhere">Живут в другом месте</a>
+    {% endif %}
+  </div>
+{% endif %}
 {% if matched %}<p class="notice success" role="status">У вас взаимная симпатия! <a href="/matches">Открыть совпадения</a></p>{% endif %}
-{% if not ready %}
+{% if not profile.published %}
+  <section class="surface empty">
+    <h2>Анкета скрыта</h2>
+    <p>Чтобы знакомиться с соседями, включи показ анкеты в подборе.</p>
+    <a class="button secondary" href="/profile#published">Настроить видимость</a>
+  </section>
+{% elif not ready %}
   <section class="surface empty illustrated">
     <div>
       <h2>Заполни условия подбора</h2>
-      <p>Добавь имя, бюджет аренды или своё общежитие и ответь на вопросы о курении и питомцах.</p>
+      <p>Укажи имя, ответь на вопросы о курении и питомцах.
+      {% if profile.mode == 'dorm' %}Выбери вуз и свой корпус или разреши поиск по всему вузу.
+      {% else %}Укажи обе границы бюджета аренды.{% endif %}</p>
       <div class="actions"><a class="button primary" href="/profile">Заполнить анкету</a><a class="button secondary" href="/housing">Смотреть жильё</a></div>
     </div>
     <img src="/static/mascot.png" width="1081" height="831" alt="">
@@ -34,18 +72,21 @@
     <div>
       <h2>Подходящих анкет пока нет</h2>
       <p>Можно обновить условия или вернуться к подбору позже.</p>
-      <a class="button secondary" href="/profile">Изменить анкету</a>
+      <a class="button secondary" href="{{ '/neighbors' if q else '/profile' }}">{{ 'Все рекомендации' if q else 'Перейти в профиль' }}</a>
     </div>
     <img src="/static/mascot.png" width="1081" height="831" alt="">
   </section>
 {% else %}
-  <article class="surface candidate">
+  {% if not elsewhere %}
+    <p class="gesture-hint" hidden>Влево — пропустить, вправо — предложить знакомство. Можно использовать стрелки на клавиатуре. После жеста подтверди решение.</p>
+  {% endif %}
+  <article class="surface candidate" data-target="{{ candidate.user_id }}" tabindex="0" aria-labelledby="candidate-name">
     <div class="candidate-header">
       <div class="identity">
-        <span class="avatar" aria-hidden="true">{{ candidate.display_name[0] }}</span>
-        <div><h2>{{ candidate.display_name }}</h2>
+        {{ avatar(candidate) }}
+        <div><h2 id="candidate-name">{{ candidate.display_name }}</h2><small>Анкета #{{ candidate.user_id }}</small>
           <p class="muted">
-            {% if candidate.mode == 'dorm' %}{{ candidate.university.name }} · {{ candidate.dormitory.name }}
+            {% if candidate.mode == 'dorm' %}{{ candidate.university.name }} · {{ candidate.dormitory.name if candidate.dormitory else 'Корпус пока не назначен' }}
             {% else %}{% if candidate.district %}{{ candidate.district }} · {% endif %}{{ candidate.budget_min | rubles }}–{{ candidate.budget_max | rubles }} / мес.
             {% endif %}
           </p>
@@ -59,6 +100,11 @@
     </div>
     <div class="candidate-info">
       <section>
+        {{ introduction(candidate, categories, move_stages) }}
+        {% if elsewhere %}
+          <p>Живу в другом месте.{% if candidate.overnights %} Ночую в общежитии — {{ overnight_choices[candidate.overnights]|lower }}.{% endif %}</p>
+          <p>Договорённость о комнате не бронирует место. Заселением занимается вуз.</p>
+        {% endif %}
         <h3>Обязательные условия</h3>
         <ul class="check-list">
           {% for reason in recommendation.conditions %}<li>{{ reason }}</li>{% endfor %}
@@ -67,6 +113,9 @@
       <section>
         <h3>Бытовые привычки</h3>
         <p class="muted">Сопоставлено {{ recommendation.comparisons | length }} из {{ preference_count }} предпочтений.</p>
+        {% if recommendation.display_score is none %}
+          <p>Покажем процент, когда сможем сопоставить хотя бы {{ min_comparisons }} ответа.</p>
+        {% endif %}
         {% if recommendation.comparisons %}
           <ul class="comparison-list">
             {% for item in recommendation.comparisons %}
@@ -82,11 +131,33 @@
         {% else %}<p>Пока нет привычек, отмеченных вами обоими.</p>{% endif %}
       </section>
     </div>
-    <form action="/neighbors/{{ candidate.user_id }}/swipe" method="post" class="candidate-actions">
+    <form action="{{ '/elsewhere' if elsewhere else '/neighbors' }}/{{ candidate.user_id }}/swipe" method="post" class="candidate-actions">
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <button class="button secondary" type="submit" name="action" value="skip">Пропустить</button>
-      <button class="button primary" type="submit" name="action" value="like"><span aria-hidden="true">♥</span> Нравится</button>
+      <p class="muted" id="choice-note">Первое решение нельзя изменить. После взаимного лайка вы сможете переписываться и увидите общие объявления, включая сохранённые раньше.</p>
+      {% if elsewhere %}
+        <button class="button primary span-all" type="submit" name="action" value="like" aria-describedby="choice-note">Предложить знакомство</button>
+      {% else %}
+        <button class="button secondary" type="submit" name="action" value="skip" aria-describedby="choice-note" hidden>Пропустить</button>
+        <noscript>
+          <details>
+            <summary>Пропустить</summary>
+            <p>Анкета больше не появится в подборе.</p>
+            <button type="submit" class="button secondary" name="action" value="skip">Подтвердить пропуск</button>
+          </details>
+        </noscript>
+        <button class="button primary" type="submit" name="action" value="like" aria-describedby="choice-note"><span aria-hidden="true">♥</span> Нравится</button>
+      {% endif %}
+      <p class="span-all field-error" role="alert" hidden></p>
     </form>
   </article>
 {% endif %}
+</div>
+<dialog id="decision" class="surface form-section" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p>Первое решение нельзя изменить.</p>
+  <form method="dialog" class="actions">
+    <button class="button secondary" value="cancel" autofocus>Отмена</button>
+    <button class="button primary" value="confirm">Подтвердить</button>
+  </form>
+</dialog>
 {% endblock %}

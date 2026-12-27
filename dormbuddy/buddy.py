@@ -13,6 +13,7 @@ from .profiles import MOVE_STAGES
 from .web import DB, CurrentUser, Form, redirect, render
 
 router = APIRouter()
+HISTORY_LIMIT = 10
 PROMPTS = (
     "Что купить для первых дней в общежитии?",
     "Составь чек-лист переезда в Москву.",
@@ -33,9 +34,10 @@ def buddy_page(request, db, user, *, question="", request_id=None, error=None):
     settings = get_settings()
     return render(
         request, "buddy.html", user=user, messages=messages, prompts=PROMPTS,
-        configured=bool(settings.buddy_api_key.get_secret_value()), cutoff=expiration(),
+        configured=bool(settings.buddy_api_key.get_secret_value().strip()), cutoff=expiration(),
+        local_demo=settings.buddy_model == "dormbuddy-local-demo", history_limit=HISTORY_LIMIT,
         question=question, request_id=request_id or str(uuid4()), error=error,
-        busy=request.query_params.get("busy") == "1", status=422 if error else 200,
+        status=422 if error else 200,
     )
 
 
@@ -45,6 +47,8 @@ def conversation(request: Request, db: DB, user: CurrentUser):
 
 
 def context_for(profile):
+    if profile is None:
+        return {}
     context = {
         "вуз": profile.university.name if profile.university else None,
         "общежитие": profile.dormitory.name if profile.dormitory else None,
@@ -68,7 +72,7 @@ def get_history(db, conversation_id, before):
         select(BuddyMessage).where(
             BuddyMessage.conversation_id == conversation_id, BuddyMessage.id < before,
             BuddyMessage.status == "answered",
-        ).order_by(BuddyMessage.id.desc()).limit(10)
+        ).order_by(BuddyMessage.id.desc()).limit(HISTORY_LIMIT)
     ).all()
     history = []
     for turn in reversed(previous):
@@ -78,7 +82,8 @@ def get_history(db, conversation_id, before):
 
 @router.post("/buddy")
 def ask(request: Request, db: DB, user: CurrentUser, form: Form):
-    question = form.get("question", "").strip()
+    # Браузер считает перенос в textarea одним символом, но отправляет CRLF.
+    question = form.get("question", "").replace("\r\n", "\n").replace("\r", "\n").strip()
     try:
         request_id = str(UUID(form.get("request_id", "")))
     except ValueError:
@@ -106,7 +111,7 @@ def ask(request: Request, db: DB, user: CurrentUser, form: Form):
     ).limit(1))
     if pending is not None:
         if retry:
-            return redirect(f"/buddy?busy=1#turn-{pending}")
+            return redirect(f"/buddy#turn-{pending}")
         return buddy_page(
             request, db, user, question=question, request_id=request_id,
             error="Buddy ещё отвечает на предыдущий вопрос. Попробуй отправить этот чуть позже.",

@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% from "admin/controls.html" import confirmation %}
+{% from "identity.html" import avatar %}
+{% block heading %}Участник № {{ person.id }}{% endblock %}
+{% block panel %}
+<section class="surface stack form-section">
+  <div class="identity">{% if person.published %}{{ avatar(person) }}{% endif %}<h2>{{ person.display_name or 'Участник № ' ~ person.id }}</h2></div>
+  <p>{{ 'Исходная анкета' if person.is_seed else 'Новая регистрация' }} · {{ 'Доступ приостановлен' if person.blocked else 'Доступ открыт' }}</p>
+  {% if person.published %}
+    {% if person.mode == 'rent' %}
+      <p>Аренда{% if person.district %} · {{ person.district }}{% endif %}{% if person.budget_min %} · {{ person.budget_min | rubles }}–{{ person.budget_max | rubles }} в месяц{% endif %}</p>
+    {% else %}
+      <p>Общежитие · {{ person.dorm_name or 'Корпус пока не назначен' }}</p>
+    {% endif %}
+    {% if person.bio %}<p>{{ person.bio }}</p>{% endif %}
+  {% else %}<p>Анкета не опубликована.</p>{% endif %}
+</section>
+<form method="post" class="surface stack form-section">
+  {% if person.blocked %}
+    <h2>Восстановить доступ</h2>
+    <p>Участник сможет снова войти и открыть прежние пары. Отметку о проживании в другом месте он включает сам.</p>
+    {{ confirmation(csrf, 'restore', 'Подтверждаю восстановление доступа') }}
+    <div class="actions"><button class="button primary" name="action" value="restore">Восстановить доступ</button></div>
+  {% else %}
+    <h2>Приостановить доступ</h2>
+    <p>Закроются все сеансы. Анкета исчезнет из поиска, добровольная отметка снимется. Пары и чаты сохранятся, но оба участника потеряют к ним доступ до восстановления.</p>
+    {{ confirmation(csrf, 'suspend', 'Подтверждаю приостановку доступа') }}
+    <div class="actions"><button class="button danger" name="action" value="suspend">Приостановить доступ</button></div>
+  {% endif %}
+</form>
+<a href="/admin/users">Вернуться к участникам</a>
+{% endblock %}

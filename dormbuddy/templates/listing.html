@@ -1,13 +1,17 @@
 {% extends "base.html" %}
-{% from "listing_components.html" import favorite_button, summary %}
+{% from "listing_components.html" import favorite_button, gallery, summary, feedback %}
 {% block title %}{{ listing.title }} · DormBuddy{% endblock %}
+{% block scripts %}<script src="/static/housing.js" defer></script>{% endblock %}
 {% block content %}
-<p class="mode-strip"><a href="/housing">← Все объявления</a></p>
-<article class="surface listing-card listing-detail">
-  <h1>{{ listing.title }}</h1>
-  {{ summary(listing, kinds, share) }}
-  <p>{{ listing.description }}</p>
-  <p class="notice">Данные вымышлены для демонстрации сервиса.</p>
-  {{ favorite_button(listing, favorites, csrf, 'detail') }}
-</article>
+<p class="mode-strip"><a href="{{ back_url }}">← Вернуться к списку</a></p>
+<div id="results" data-view="detail" data-user="{{ user.id }}">
+  <article class="surface listing-card listing-detail" id="listing-{{ listing.id }}">
+    {{ gallery(listing, true, true) }}
+    <h1>{{ listing.title }}</h1>
+    {{ summary(listing, kinds, share) }}
+    <p>{{ listing.description }}</p>
+    {{ favorite_button(listing, favorites, csrf, 'detail', current_query) }}
+  </article>
+</div>
+{{ feedback() }}
 {% endblock %}

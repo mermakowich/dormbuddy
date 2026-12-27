@@ -4,8 +4,11 @@
 <div class="page-heading"><h1>AI Buddy</h1><p>Помощник по переезду и студенческому быту.</p></div>
 <div class="buddy-layout">
   <section class="surface buddy-chat" aria-label="Диалог с Buddy">
-    {% if not configured %}<p class="notice danger">Buddy пока недоступен. Вопросы можно сохранить и повторить, когда подключится сервис ответов.</p>{% endif %}
-    {% if busy %}<p class="notice" role="status">Buddy готовит ответ. <a href="/buddy">Обновить историю</a></p>{% endif %}
+    {% if not configured %}
+      <p class="notice danger">Buddy пока недоступен. Вопросы можно сохранить и повторить, когда подключится сервис ответов.</p>
+    {% elif local_demo %}
+      <p class="notice">Ответы даёт локальный имитатор. Он подскажет, что обсудить с соседом и как спланировать бюджет. Внешняя модель не используется.</p>
+    {% endif %}
     {% if messages %}
       <ol class="conversation">
         {% for turn in messages %}
@@ -37,8 +40,13 @@
       <input type="hidden" name="request_id" value="{{ request_id }}">
       <label class="field" for="question">Твой вопрос
         <textarea id="question" name="question" rows="3" maxlength="1200" required
-          placeholder="Например, что взять с собой в общежитие?" {% if error %}aria-invalid="true" aria-describedby="question-error"{% endif %}>{{ question }}</textarea>
+          placeholder="Например, что взять с собой в общежитие?" {% if error %}aria-invalid="true"{% endif %}
+          aria-describedby="buddy-context{% if error %} question-error{% endif %}">{{ question }}</textarea>
       </label>
+      <small id="buddy-context" class="muted">
+        Buddy получает твой вопрос, до {{ history_limit }} предыдущих вопросов с ответами и данные из анкеты
+        о вузе, общежитии, районе, бюджете, интересах и этапе переезда. Не указывай контакты и пароли.
+      </small>
       {% if error %}<p id="question-error" class="field-error" role="alert">{{ error }}</p>{% endif %}
       <div class="actions"><button class="button primary" type="submit">Отправить</button></div>
     </form>

@@ -1,14 +1,19 @@
-"""Run against a freshly seeded demo database. The flow changes the demo accounts."""
+"""Проверка на свежей учебной БД. Сценарий меняет состояние демоаккаунтов."""
 
 import os
 import statistics
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser_evidence import capture_document
+
 BASE = os.environ.get("DORMBUDDY_BROWSER_URL", "http://127.0.0.1:8000")
+if urlsplit(BASE).hostname not in ("127.0.0.1", "localhost", "::1"):
+    raise SystemExit("Нужен адрес локального приложения.")
 PASSWORD = os.environ["DORMBUDDY_DEMO_PASSWORD"]
 SCREENSHOTS = Path(os.environ.get("DORMBUDDY_SCREENSHOTS", "/tmp/dormbuddy-screenshots"))
 
@@ -21,18 +26,29 @@ def login(page, name):
     expect(page.get_by_role("heading", name="Соседи", exact=True)).to_be_visible()
 
 
+def find_candidate(page, name):
+    """На полном наборе сверяем конкретную пару через штатный поиск."""
+    page.goto(BASE + "/neighbors")
+    page.locator(".quick-search summary").click()
+    page.locator("input[name=q]").fill(name)
+    page.get_by_role("button", name="Найти", exact=True).click()
+    expect(page.get_by_role("heading", name=name, exact=True)).to_be_visible()
+
+
 def save_screens(page, width):
     page.goto(BASE + "/login")
     expect(page.get_by_role("img", name="DormBuddy")).to_be_visible()
     for screen, expected in [("login", "Войти"), ("neighbors", "Борис"), ("housing", "Жильё"), ("buddy", "AI Buddy")]:
         if screen == "neighbors":
             login(page, "alisa")
+            find_candidate(page, "Борис")
         elif screen != "login":
             page.goto(f"{BASE}/{screen}")
         expect(page.get_by_role("heading", name=expected, exact=True)).to_be_visible()
+        page.wait_for_load_state("load")
         page.evaluate("document.fonts.ready")
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), (width, screen)
-        page.screenshot(path=SCREENSHOTS / f"{screen}-{width}.png", full_page=True)
+        capture_document(page, SCREENSHOTS / f"{screen}-{width}.png")
 
 
 def registration_and_housing(page):
@@ -45,6 +61,7 @@ def registration_and_housing(page):
     expect(page.get_by_role("heading", name="Заполни условия подбора")).to_be_visible()
     page.get_by_role("link", name="Смотреть жильё").click()
     expect(page.get_by_role("heading", name="Жильё", exact=True)).to_be_visible()
+    page.locator(".housing-filters summary").click()
     page.locator("#location").fill("сокол")
     page.locator("#minimum").fill("30000")
     page.locator("#maximum").fill("30000")
@@ -56,6 +73,7 @@ def registration_and_housing(page):
     page.get_by_role("link", name="Подробнее").click()
     expect(page.get_by_role("heading", name="Двухкомнатная у Сокола")).to_be_visible()
     page.get_by_role("button", name="В избранное").click()
+    expect(page.locator(".favorite button")).to_have_attribute("aria-pressed", "true")
     page.goto(BASE + "/housing/favorites")
     expect(page.get_by_role("heading", name="Двухкомнатная у Сокола")).to_be_visible()
     page.get_by_role("button", name="Убрать из избранного").click()
@@ -73,7 +91,8 @@ def registration_and_housing(page):
 def match_flow(alice, boris):
     login(alice, "alisa")
     login(boris, "boris")
-    expect(alice.get_by_role("heading", name="Борис")).to_be_visible()
+    find_candidate(alice, "Борис")
+    find_candidate(boris, "Алиса")
     expect(alice.get_by_text("Сопоставлено 6 из 6 предпочтений.")).to_be_visible()
     expect(boris.get_by_role("heading", name="Алиса")).to_be_visible()
     timings = []
@@ -91,10 +110,15 @@ def match_flow(alice, boris):
     expect(like).to_be_focused()
     assert like.evaluate("(button) => button.matches(':focus-visible')")
     alice.keyboard.press("Enter")
-    expect(alice.get_by_role("heading", name="Мила")).to_be_visible()
-    expect(alice.get_by_text("Недостаточно данных", exact=True)).to_be_visible()
+    expect(alice.locator(".candidate")).to_be_focused()
+    find_candidate(alice, "Мила")
     alice.get_by_role("button", name="Пропустить").press("Enter")
-    expect(alice.get_by_role("heading", name="Подходящих анкет пока нет")).to_be_visible()
+    expect(alice.get_by_role("dialog")).to_be_visible()
+    alice.get_by_role("button", name="Подтвердить").press("Enter")
+    expect(alice.locator(".candidate")).to_be_focused()
+    for person in ("Борис", "Мила"):
+        alice.goto(BASE + "/neighbors?q=" + person)
+        expect(alice.get_by_role("heading", name="Подходящих анкет пока нет")).to_be_visible()
     alice.goto(BASE + "/matches")
     expect(alice.get_by_role("heading", name="Пока нет взаимных симпатий")).to_be_visible()
     boris.get_by_role("button", name="Нравится").press("Enter")
@@ -108,15 +132,18 @@ def match_flow(alice, boris):
 
 def dorm_flow(page):
     login(page, "nadya")
-    expect(page.get_by_role("heading", name="Олег")).to_be_visible()
+    find_candidate(page, "Олег")
     expect(page.get_by_text("Расселением занимается вуз.", exact=False)).to_be_visible()
     page.get_by_role("link", name="Общежитие", exact=True).click()
     expect(page.locator("#budget_min")).to_be_hidden()
     expect(page.locator("#dormitory_id")).to_be_visible()
-    page.locator("#dormitory_id").select_option(label="Общежитие № 2")
+    page.locator(".directory summary").click()
+    page.locator("#dorm-search").fill("Металлург-2")
+    page.locator(".directory-list li:visible button").first.click()
+    expect(page.locator("[data-address-label]")).to_contain_text("корп. 2")
     page.get_by_role("button", name="Сохранить анкету").click()
     page.get_by_role("link", name="Посмотреть рекомендации").click()
-    expect(page.get_by_role("heading", name="Соня")).to_be_visible()
+    find_candidate(page, "Соня")
 
 
 def buddy_without_provider(page):
@@ -147,4 +174,4 @@ if __name__ == "__main__":
         match_flow(alice, boris)
         dorm_flow(browser.new_page())
         buddy_without_provider(alice)
-        print("Chromium: 8 responsive screenshots; registration, housing, keyboard swipes, match, dorm, Buddy failure.")
+        print("Chromium. 8 снимков, регистрация, жильё, клавиатура, пара, общежитие и отказ Buddy.")

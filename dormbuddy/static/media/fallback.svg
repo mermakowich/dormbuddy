@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <title>Иллюстрация жилой комнаты</title>
+  <rect width="1200" height="900" fill="#e8ece6"/>
+  <path d="M0 638h1200v262H0z" fill="#dbdfd6"/>
+  <path d="M110 615h980v23H110z" fill="#d2d7cd"/>
+  <rect x="714" y="185" width="280" height="369" rx="8" fill="#b9cbbf"/>
+  <rect x="731" y="202" width="246" height="335" rx="3" fill="#f3f5ef"/>
+  <path d="M850 202h10v335h-10zM731 361h246v10H731z" fill="#b9cbbf"/>
+  <path d="M308 651h24v45h-24zM682 651h24v45h-24z" fill="#705d4e"/>
+  <rect x="296" y="448" width="426" height="185" rx="46" fill="#759b8e"/>
+  <rect x="278" y="537" width="462" height="125" rx="43" fill="#4a786d"/>
+  <path d="M387 561h244v58H387z" fill="#608c80"/>
+  <rect x="340" y="471" width="94" height="85" rx="21" fill="#d7bb8d" transform="rotate(-8 387 514)"/>
+  <rect x="582" y="477" width="90" height="79" rx="19" fill="#b6c8a9" transform="rotate(6 627 516)"/>
+  <path d="M944 625q-4-59 40-96 15 54-34 95m-6 0q-50-14-52-54 44 5 52 54m0 8q18-44 66-39-13 37-66 39" fill="#5f806c"/>
+  <path d="M917 631h67l-9 65h-48z" fill="#a27660"/>
+</svg>

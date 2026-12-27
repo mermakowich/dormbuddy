@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ self.heading() }} · Управление DormBuddy{% endblock %}
+{% block content %}
+<div class="stack">
+  <nav class="tabs admin-tabs" aria-label="Управление">
+    {% for url, label in sections %}<a href="{{ url }}"{% if request.url.path == url or (url != '/admin' and request.url.path.startswith(url ~ '/')) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="page-heading"><h1>{% block heading %}{% endblock %}</h1></div>
+  {% block panel %}{% endblock %}
+  {% if number %}
+    <nav class="actions" aria-label="Страницы списка">
+      {% if previous %}<a class="button secondary" href="{{ previous }}">Назад</a>{% endif %}
+      <span>Страница {{ number }}</span>
+      {% if following %}<a class="button secondary" href="{{ following }}">Вперёд</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

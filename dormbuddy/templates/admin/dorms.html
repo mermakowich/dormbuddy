@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% from "admin/controls.html" import search, buttons %}
+{% block heading %}Корпуса МИСИС{% endblock %}
+{% block panel %}
+<form method="get" action="/admin/dorms" class="surface form-section stack">
+  {{ search(q, 'Корпус, адрес или метро') }}{{ buttons('/admin/dorms') }}
+</form>
+{% for dorm in dorms %}
+<article class="surface match-item">
+  <div><h2>{{ dorm.name }}</h2><p>{{ dorm.address }} · м. {{ dorm.metro }}</p></div>
+  <a class="button secondary" href="/admin/dorms/{{ dorm.id }}">Изменить корпус</a>
+</article>
+{% else %}<p class="notice">Корпус не найден.</p>{% endfor %}
+{% endblock %}

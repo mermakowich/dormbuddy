@@ -29,3 +29,11 @@ def postgres(monkeypatch):
         with admin.begin() as connection:
             connection.exec_driver_sql(f"DROP SCHEMA {schema} CASCADE")
         admin.dispose()
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits(monkeypatch):
+    # Изолируем независимые клиенты тестов, оставляя настоящие лимиты внутри каждого сценария.
+    from dormbuddy import security
+
+    monkeypatch.setattr(security, "limits", security.RateLimits())

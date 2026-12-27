@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block heading %}Сводка{% endblock %}
+{% block panel %}
+<div class="stats">
+  {% for title, count, path in stats %}
+    <a class="surface" href="/admin/{{ path }}"><strong>{{ count }}</strong><span>{{ title }}</span></a>
+  {% endfor %}
+</div>
+<p class="muted">Участники и их сохранения учитываются и после приостановки доступа. Гостевой выбор хранится отдельно, только на время сеанса.</p>
+<h2>Анкеты по корпусам МИСИС</h2>
+<div class="stats">
+  {% for dorm, count in dorms %}
+    <a class="surface" href="/admin/users?mode=dorm&amp;dorm={{ dorm.id }}"><strong>{{ count }}</strong><span>{{ dorm.name }}</span></a>
+  {% endfor %}
+  <a class="surface" href="/admin/users?mode=dorm&amp;dorm=pending"><strong>{{ waiting }}</strong><span>Ждут назначения</span></a>
+</div>
+{% endblock %}

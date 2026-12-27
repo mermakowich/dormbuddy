@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-heading">
   <h1>Совпадения</h1>
-  <p>Здесь появятся соседи, с которыми у вас взаимная симпатия.</p>
+  <p>После взаимной симпатии здесь можно написать соседу и посмотреть общие варианты жилья.</p>
 </div>
 {% if matches %}
   <div class="stack">
@@ -13,7 +13,10 @@
           <span class="avatar" aria-hidden="true">{{ name[0] }}</span>
           <h2>{{ name }}</h2>
         </div>
-        <a class="button secondary" href="/matches/{{ id }}/housing">Общее жильё</a>
+        <div class="actions">
+          <a class="button primary" href="/matches/{{ id }}/chat">Написать</a>
+          <a class="button secondary" href="/matches/{{ id }}/housing">Общее жильё</a>
+        </div>
       </article>
     {% endfor %}
   </div>

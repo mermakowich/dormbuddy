@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "listing_components.html" import gallery, summary %}
+{% block title %}Соседи и жильё в Москве · DormBuddy{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div class="stack">
+    <h1>Соседи и жильё в Москве</h1>
+    <p>Сравни привычки будущих соседей. Если вы понравитесь друг другу, сможете переписываться и увидите квартиры, которые сохранили оба.</p>
+    {% if user or admin or guest %}
+      <div class="actions"><a class="button primary" href="{{ '/admin' if admin else '/try' if guest else '/neighbors' }}">Продолжить</a></div>
+    {% else %}
+      <form class="stack" action="/try" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <fieldset class="modes">
+          <legend>Где ищешь соседа?</legend>
+          <label><input type="radio" name="mode" value="rent" checked>Аренда</label>
+          <label><input type="radio" name="mode" value="dorm">Общежитие</label>
+        </fieldset>
+        <div class="actions"><button type="submit" class="button primary">Попробовать</button><span class="muted">30 минут без регистрации</span></div>
+      </form>
+    {% endif %}
+  </div>
+  <img src="/static/mascot.png" width="1081" height="831" alt="Зелёный динозавр и утёнок">
+</section>
+{% if listings %}
+<section class="stack">
+  <h2>Квартиры в каталоге</h2>
+  <div class="listing-grid">
+    {% for listing in listings %}
+    <article class="surface listing-card">
+      {{ gallery(listing, loop.first) }}
+      <h3>{{ listing.title }}</h3>
+      {{ summary(listing, kinds, share) }}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

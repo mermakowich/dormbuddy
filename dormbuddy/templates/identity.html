@@ -1,0 +1,9 @@
+{% macro avatar(person) %}
+  <img class="avatar" width="72" height="72" src="/static/media/{{ person.avatar_key or 'fallback' }}.svg" alt="" loading="lazy">
+{% endmacro %}
+{% macro introduction(person, categories, move_stages) %}
+  {% if person.category or person.move_stage %}
+    <p class="muted">{{ categories.get(person.category, '') }}{% if person.category and person.move_stage %} · {% endif %}{{ move_stages.get(person.move_stage, '') }}</p>
+  {% endif %}
+  {% if person.bio %}<p>{{ person.bio }}</p>{% endif %}
+{% endmacro %}

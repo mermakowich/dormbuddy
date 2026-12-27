@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "identity.html" import avatar, introduction %}
+{% block title %}Живут в другом месте · DormBuddy{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Живут в другом месте</h1>
+  <p>{{ profile.dormitory.name }} · {{ profile.dormitory.address }} · м. {{ profile.dormitory.metro }}</p>
+</div>
+<div class="mode-strip"><a href="/neighbors">← К соседям</a><a href="/profile#lives_elsewhere">Настроить видимость</a></div>
+<p class="notice">Здесь только те, кто числится в твоём корпусе и сам выбрал этот статус. При взаимной симпатии можно обсудить выбор комнаты. Переписка не бронирует комнату и не передаёт место.</p>
+<div class="stack">
+  {% for person in candidates %}
+    <article class="surface match-item">
+      <div class="identity">
+        {{ avatar(person) }}
+        <div><h2>{{ person.display_name }}</h2>{{ introduction(person, categories, move_stages) }}</div>
+      </div>
+      <a class="button secondary" href="/elsewhere/{{ person.user_id }}">Открыть анкету</a>
+    </article>
+  {% else %}
+    <section class="surface empty">
+      <h2>Пока нет доступных анкет</h2>
+      <p>Попробуй обычный подбор или вернись позже.</p>
+      <a class="button secondary" href="/neighbors">Смотреть соседей</a>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

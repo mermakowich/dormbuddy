@@ -1,18 +1,70 @@
+x-stand: &stand
+  org.dormbuddy.stand: ${DORMBUDDY_STAND_ID:?Сначала создай отдельный локальный стенд}
+
 services:
   db:
     image: postgres:16-alpine
+    labels: *stand
     environment:
       POSTGRES_USER: dormbuddy
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Запусти python3 scripts/demo.py up --name defense}
       POSTGRES_DB: dormbuddy
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:?Нет порта БД}:5432"
     volumes:
       - dormbuddy-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dormbuddy -d dormbuddy"]
       interval: 2s
       timeout: 3s
-      retries: 15
+      retries: 30
+
+  buddy:
+    build:
+      context: .
+      target: buddy
+    labels: *stand
+    user: "10001:10001"
+    read_only: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    labels: *stand
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://dormbuddy:${POSTGRES_PASSWORD}@db:5432/dormbuddy
+      SESSION_SECRET: ${SESSION_SECRET:?Сначала создай локальные настройки}
+      DORMBUDDY_DEMO_PASSWORD: ${DORMBUDDY_DEMO_PASSWORD:?Сначала создай локальные настройки}
+      SERVER_MODE: "false"
+      WEB_PORT: ${WEB_PORT:?Нет порта сервиса}
+      COOKIE_SECURE: "false"
+      BUDDY_BASE_URL: http://buddy:8081/v1
+      BUDDY_MODEL: dormbuddy-local-demo
+      BUDDY_API_KEY: ${LOCAL_BUDDY_TOKEN-local-demo}
+      BUDDY_TIMEOUT: "3"
+    ports:
+      - "127.0.0.1:${WEB_PORT:?Нет порта сервиса}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=4)"]
+      interval: 3s
+      timeout: 5s
+      start_period: 120s
+      retries: 20
+
 volumes:
   dormbuddy-data:
+    labels: *stand
+
+networks:
+  default:
+    labels: *stand
+    ipam:
+      config:
+        - subnet: ${DORMBUDDY_SUBNET:?Нет подсети стенда}

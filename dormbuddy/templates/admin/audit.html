@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block heading %}Журнал действий{% endblock %}
+{% block panel %}
+{% for entry, name in rows %}
+  <article class="surface form-section stack">
+    <p class="muted">{{ entry.created_at.strftime('%d.%m.%Y %H:%M:%S') }} UTC · {{ name }} · {{ objects[entry.object_type] }} № {{ entry.object_id }}</p>
+    <h2>{{ actions[entry.action] }}</h2>
+    <p>{{ entry.reason }}</p>
+  </article>
+{% else %}<p class="notice">Действий пока нет.</p>{% endfor %}
+{% endblock %}

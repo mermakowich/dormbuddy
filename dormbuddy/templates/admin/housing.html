@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/controls.html" import search, buttons %}
+{% from "forms.html" import select_field %}
+{% from "listing_components.html" import gallery, summary %}
+{% block heading %}Жильё{% endblock %}
+{% block panel %}
+<div class="actions"><a class="button primary" href="/admin/housing/new">Создать объявление</a></div>
+<form method="get" action="/admin/housing" class="surface form-section stack">
+  <div class="form-grid">
+    {{ search(q, 'Название, район или метро') }}
+    {{ select_field('state', 'Публикация', [('live','В каталоге'), ('archive','В архиве и черновиках')], state, {}, 'Все объявления') }}
+  </div>
+  {{ buttons('/admin/housing') }}
+</form>
+<div class="listing-grid">
+{% for listing in rows | map(attribute=0) %}
+  <article class="surface listing-card">
+    {{ gallery(listing, loop.first) }}
+    <h2><a href="/admin/housing/{{ listing.id }}">{{ listing.title }}</a></h2>
+    <p>{{ 'В каталоге' if listing.published else 'Скрыто' }} · № {{ listing.id }}</p>
+    {{ summary(listing, kinds, share) }}
+    <a class="button secondary" href="/admin/housing/{{ listing.id }}">Изменить объявление</a>
+  </article>
+{% else %}<p class="notice">Жильё не найдено.</p>{% endfor %}
+</div>
+{% endblock %}
